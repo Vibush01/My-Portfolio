@@ -67,7 +67,9 @@ export default function Navbar() {
             ? pathname === '/' && hash === href.slice(1)
             : href === '/'
               ? pathname === '/' && !hash
-              : pathname.startsWith(href);
+              : href === '/blog'
+                ? pathname.startsWith('/blog') || pathname.startsWith('/writing')
+                : pathname.startsWith(href);
 
           if (isHash) {
             return (

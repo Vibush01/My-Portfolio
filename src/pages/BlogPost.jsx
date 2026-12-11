@@ -105,49 +105,128 @@ for (const path in blogModules) {
   lazyBlogPosts[path] = lazy(blogModules[path]);
 }
 
-function renderCustomContent(content) {
-  return content
-    .split(/\n{2,}/)
-    .map((block) => block.trim())
-    .filter(Boolean)
-    .map((block, index) => {
-      if (block.startsWith('## ')) {
-        return (
-          <h2
-            key={index}
-            className="font-mono text-xl sm:text-2xl font-bold tracking-tight text-fg mt-10 mb-4 pb-2 border-b border-border"
-          >
-            {block.replace(/^##\s+/, '')}
-          </h2>
-        );
-      }
-      if (block.startsWith('### ')) {
-        return (
-          <h3
-            key={index}
-            className="font-mono text-lg font-bold tracking-tight text-fg mt-8 mb-3"
-          >
-            {block.replace(/^###\s+/, '')}
-          </h3>
-        );
-      }
-      if (block.startsWith('```')) {
-        const cleaned = block.replace(/^```[^\n]*\n?/, '').replace(/```$/, '');
-        return (
-          <pre
-            key={index}
-            className="p-4 sm:p-5 rounded-lg overflow-x-auto mb-6 text-xs sm:text-sm font-mono leading-relaxed bg-surface border border-border text-fg"
-          >
-            <code>{cleaned}</code>
-          </pre>
-        );
-      }
+function renderInlineMarkdown(text) {
+  const tokenRegex = /(`[^`]+`|\*\*[^*]+\*\*|\[[^\]]+\]\([^)]+\))/g;
+  const parts = text.split(tokenRegex);
+
+  return parts.map((part, idx) => {
+    if (part.startsWith('`') && part.endsWith('`') && part.length >= 2) {
       return (
-        <p key={index} className="mb-5 text-[0.98rem] leading-[1.8] text-muted">
-          {block}
-        </p>
+        <code
+          key={idx}
+          className="px-1.5 py-0.5 rounded text-[0.85em] font-mono bg-surface border border-border text-accent"
+        >
+          {part.slice(1, -1)}
+        </code>
       );
-    });
+    }
+    if (part.startsWith('**') && part.endsWith('**') && part.length >= 4) {
+      return (
+        <strong key={idx} className="font-semibold text-fg">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    const linkMatch = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+    if (linkMatch) {
+      return (
+        <a
+          key={idx}
+          href={linkMatch[2]}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-fg underline underline-offset-4 hover:text-accent transition-colors"
+        >
+          {linkMatch[1]}
+        </a>
+      );
+    }
+    return part;
+  });
+}
+
+function renderCustomContent(content) {
+  const blocks = content.split(/\n{2,}/).map((b) => b.trim()).filter(Boolean);
+
+  return blocks.map((block, index) => {
+    if (block.startsWith('## ')) {
+      return (
+        <h2
+          key={index}
+          className="font-mono text-xl sm:text-2xl font-bold tracking-tight text-fg mt-10 mb-4 pb-2 border-b border-border"
+        >
+          {block.replace(/^##\s+/, '')}
+        </h2>
+      );
+    }
+    if (block.startsWith('### ')) {
+      return (
+        <h3
+          key={index}
+          className="font-mono text-lg font-bold tracking-tight text-fg mt-8 mb-3"
+        >
+          {block.replace(/^###\s+/, '')}
+        </h3>
+      );
+    }
+    if (block.startsWith('```')) {
+      const cleaned = block.replace(/^```[^\n]*\n?/, '').replace(/```$/, '');
+      return (
+        <pre
+          key={index}
+          className="p-4 sm:p-5 rounded-lg overflow-x-auto mb-6 text-xs sm:text-sm font-mono leading-relaxed bg-surface border border-border text-fg"
+        >
+          <code>{cleaned}</code>
+        </pre>
+      );
+    }
+    if (block.startsWith('> ')) {
+      const quoteText = block
+        .split('\n')
+        .map((line) => line.replace(/^>\s?/, ''))
+        .join(' ');
+      return (
+        <blockquote
+          key={index}
+          className="border-l-2 border-accent pl-4 py-1 italic mb-6 text-muted"
+        >
+          {renderInlineMarkdown(quoteText)}
+        </blockquote>
+      );
+    }
+
+    const lines = block.split('\n');
+    if (lines.every((l) => /^[-*]\s+/.test(l.trim()))) {
+      return (
+        <ul
+          key={index}
+          className="list-disc pl-6 mb-6 space-y-2 text-[0.98rem] leading-relaxed text-muted"
+        >
+          {lines.map((l, i) => (
+            <li key={i}>{renderInlineMarkdown(l.trim().replace(/^[-*]\s+/, ''))}</li>
+          ))}
+        </ul>
+      );
+    }
+    if (lines.every((l) => /^\d+\.\s+/.test(l.trim()))) {
+      return (
+        <ol
+          key={index}
+          className="list-decimal pl-6 mb-6 space-y-2 text-[0.98rem] leading-relaxed text-muted"
+        >
+          {lines.map((l, i) => (
+            <li key={i}>{renderInlineMarkdown(l.trim().replace(/^\d+\.\s+/, ''))}</li>
+          ))}
+        </ol>
+      );
+    }
+
+    return (
+      <p key={index} className="mb-5 text-[0.98rem] leading-[1.8] text-muted">
+        {renderInlineMarkdown(block)}
+      </p>
+    );
+  });
 }
 
 export default function BlogPost() {

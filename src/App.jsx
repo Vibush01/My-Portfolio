@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Routes, Route } from 'react-router-dom'
+import { Routes, Route, Navigate } from 'react-router-dom'
 import Layout from './components/layout/Layout'
 import ScrollToTop from './components/layout/ScrollToTop'
 import Home from './pages/Home'
@@ -8,6 +8,7 @@ import BlogPage from './pages/BlogPage'
 import BlogPost from './pages/BlogPost'
 import ProjectDetail from './pages/ProjectDetail'
 import ExperiencePage from './pages/ExperiencePage'
+import NotFound from './pages/NotFound'
 import AdminLogin from './pages/admin/AdminLogin'
 import AdminDashboard from './pages/admin/AdminDashboard'
 import ManageGeneral from './pages/admin/ManageGeneral'
@@ -65,6 +66,7 @@ function App() {
             </ProtectedRoute>
           } 
         >
+          <Route index element={<Navigate to="/admin/dashboard" replace />} />
           <Route path="dashboard" element={<AdminDashboard />} />
           <Route path="general" element={<ManageGeneral />} />
           <Route path="hero" element={<ManageHero />} />
@@ -74,6 +76,9 @@ function App() {
           <Route path="education" element={<ManageEducation />} />
           <Route path="blog" element={<ManageBlog />} />
         </Route>
+
+        {/* 404 Fallback */}
+        <Route path="*" element={<Layout><NotFound /></Layout>} />
       </Routes>
     </>
   )

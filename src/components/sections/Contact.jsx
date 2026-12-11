@@ -19,26 +19,51 @@ export default function Contact() {
   });
   const [status, setStatus] = useState('');
 
-  const contactPhone = data?.general?.contactPhone || '+91 7018235639';
-  const contactEmail = data?.general?.contactEmail || data?.hero?.email || 'vibush01@gmail.com';
-  const githubUrl = data?.general?.githubUrl || data?.hero?.github || 'https://github.com/Vibush01';
-  const linkedinUrl = data?.general?.linkedinUrl || data?.hero?.linkedin || 'https://linkedin.com/in/vibush01';
-  const twitterUrl = data?.general?.twitterUrl || 'https://twitter.com/vibush01';
-  const whatsappUrl = data?.general?.whatsappUrl || 'https://wa.me/917018235639';
+  const general = data?.general;
+  const hasGeneral = Boolean(general);
+
+  const contactHeading = general?.contactHeading || 'Say hello';
+  const contactSubtext =
+    general?.contactSubtext ||
+    "Full-stack systems, product engineering, or something interesting you're building — I'm happy to talk.";
+
+  const contactPhone = hasGeneral
+    ? general.contactPhone ?? ''
+    : '+91 7018235639';
+  const contactEmail = hasGeneral
+    ? general.contactEmail ?? data?.hero?.email ?? ''
+    : data?.hero?.email || 'vibush01@gmail.com';
+  const githubUrl = hasGeneral
+    ? general.githubUrl ?? data?.hero?.github ?? ''
+    : data?.hero?.github || 'https://github.com/Vibush01';
+  const linkedinUrl = hasGeneral
+    ? general.linkedinUrl ?? data?.hero?.linkedin ?? ''
+    : data?.hero?.linkedin || 'https://linkedin.com/in/vibush01';
+  const twitterUrl = hasGeneral
+    ? general.twitterUrl ?? ''
+    : 'https://twitter.com/vibush01';
+  const whatsappUrl = hasGeneral
+    ? general.whatsappUrl ?? ''
+    : 'https://wa.me/917018235639';
 
   const socials = [
-    { label: 'GitHub', href: githubUrl, icon: SiGithub, external: true },
-    { label: 'LinkedIn', href: linkedinUrl, icon: SiLinkedin, external: true },
-    { label: 'Twitter', href: twitterUrl, icon: SiX, external: true },
-    { label: 'WhatsApp', href: whatsappUrl, icon: MessageSquare, external: true },
-    { label: 'Email', href: `mailto:${contactEmail}`, icon: Mail, external: false },
-    {
+    githubUrl && { label: 'GitHub', href: githubUrl, icon: SiGithub, external: true },
+    linkedinUrl && { label: 'LinkedIn', href: linkedinUrl, icon: SiLinkedin, external: true },
+    twitterUrl && { label: 'Twitter', href: twitterUrl, icon: SiX, external: true },
+    whatsappUrl && { label: 'WhatsApp', href: whatsappUrl, icon: MessageSquare, external: true },
+    contactEmail && {
+      label: 'Email',
+      href: `mailto:${contactEmail}`,
+      icon: Mail,
+      external: false,
+    },
+    contactPhone && {
       label: contactPhone,
       href: `tel:${contactPhone.replace(/[\s-]/g, '')}`,
       icon: Phone,
       external: false,
     },
-  ];
+  ].filter(Boolean);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -88,10 +113,10 @@ export default function Contact() {
   return (
     <section id="contact" className="border-t border-border pt-8">
       <h2 className="font-mono text-2xl font-bold tracking-tight mb-3 text-fg">
-        Say hello
+        {contactHeading}
       </h2>
       <p className="text-muted text-sm leading-relaxed mb-6 max-w-xl">
-        Full-stack systems, product engineering, or something interesting you&apos;re building — I&apos;m happy to talk.
+        {contactSubtext}
       </p>
 
       <div className="flex flex-wrap gap-2.5 mb-8">

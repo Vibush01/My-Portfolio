@@ -22,7 +22,7 @@ export default function Hero() {
   const primaryRole = rolesList[0] || 'Full Stack Developer';
   const name = heroData.name || 'Vivek Kumar';
   const location = generalData.location || 'India';
-  const currently = latestExp?.company || 'Open to work';
+  const currently = heroData.currently || latestExp?.company || 'Open to work';
   const resumeHref = heroData.resumeUrl || '/Vivek_Full_Stack_Developer.pdf';
 
   return (
@@ -45,11 +45,11 @@ export default function Hero() {
         </dl>
       </div>
 
-      <p className="font-mono text-sm text-muted mb-4">Hey, I&apos;m</p>
-      <h1 className="font-mono text-[clamp(2.1rem,7vw,3.4rem)] font-bold tracking-tight leading-[1.1] mb-5 uppercase text-fg">
+      <p className="font-mono text-sm text-muted mb-4 lg:pr-64">Hey, I&apos;m</p>
+      <h1 className="font-mono text-[clamp(2.1rem,7vw,3.4rem)] font-bold tracking-tight leading-[1.1] mb-5 uppercase text-fg lg:pr-64">
         {name}.
       </h1>
-      <p className="font-mono text-sm text-muted mb-6 min-h-[1.25rem]">
+      <p className="font-mono text-sm text-muted mb-6 min-h-[1.25rem] lg:pr-64">
         <span>{typingText || primaryRole}</span>
         <span
           className="inline-block w-2 h-3.5 bg-accent align-middle ml-1"

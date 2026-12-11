@@ -10,9 +10,8 @@ export default function ProjectsPage() {
   const { data } = useData();
   const projects = data?.projects || [];
 
-  const featuredProjects = projects.filter((p) => p.featured).slice(0, 2);
-  const featuredIds = new Set(featuredProjects.map((p) => p.id));
-  const moreBuilds = projects.filter((p) => !featuredIds.has(p.id));
+  const featuredProjects = projects.filter((p) => p.featured);
+  const moreBuilds = projects.filter((p) => !p.featured);
 
   return (
     <div className="animate-in fade-in duration-700">
@@ -97,7 +96,9 @@ export default function ProjectsPage() {
                 <div className="flex flex-col justify-between gap-5 border-t md:border-t-0 md:border-l border-border bg-surface p-6 sm:p-7">
                   <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[0.6rem] uppercase tracking-widest text-muted">
                     <span>Preview</span>
-                    <span className="text-accent">Featured</span>
+                    <span className="text-accent">
+                      {project.status || 'Featured'}
+                    </span>
                   </div>
 
                   {project.image ? (
@@ -152,7 +153,7 @@ export default function ProjectsPage() {
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-4 text-xs text-muted font-mono">
                   <span>{build.subtitle}</span>
                   <span className="text-[0.65rem] uppercase tracking-wider text-accent">
-                    {build.featured ? 'Featured' : 'Built'}
+                    {build.status || (build.featured ? 'Featured' : 'Built')}
                   </span>
                 </div>
                 <Link

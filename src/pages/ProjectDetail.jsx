@@ -73,11 +73,13 @@ export default function ProjectDetail() {
             <span className="text-border">{'//'}</span>
             <span className="text-accent font-medium">{project.subtitle}</span>
           </div>
-          {project.featured && (
+          {(project.status || project.featured) && (
             <div className="flex items-center gap-2">
               <span className="text-dim">STATUS</span>
               <span className="text-border">{'//'}</span>
-              <span className="text-fg font-medium">FEATURED</span>
+              <span className="text-fg font-medium uppercase">
+                {project.status || 'FEATURED'}
+              </span>
             </div>
           )}
         </div>
