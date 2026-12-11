@@ -18,6 +18,7 @@ function ManageHero() {
   const [formData, setFormData] = useState({
     name: '',
     roles: '',
+    currently: '',
     bio: '',
     email: '',
     github: '',
@@ -131,18 +132,34 @@ function ManageHero() {
             </div>
           </div>
 
-          <div className="mb-5">
-            <label className="block font-mono text-xs text-muted mb-2">
-              Roles (Comma separated for typing effect)
-            </label>
-            <input
-              type="text"
-              name="roles"
-              value={formData.roles}
-              onChange={handleChange}
-              className={adminInputClass}
-              required
-            />
+          <div className="grid md:grid-cols-2 gap-5 mb-5">
+            <div>
+              <label className="block font-mono text-xs text-muted mb-2">
+                Roles (Comma separated for typing effect)
+              </label>
+              <input
+                type="text"
+                name="roles"
+                value={formData.roles}
+                onChange={handleChange}
+                className={adminInputClass}
+                required
+              />
+            </div>
+
+            <div>
+              <label className="block font-mono text-xs text-muted mb-2">
+                Currently (SPEC card — optional, defaults to latest company)
+              </label>
+              <input
+                type="text"
+                name="currently"
+                value={formData.currently || ''}
+                onChange={handleChange}
+                placeholder="e.g. HeadStart or Open to work"
+                className={adminInputClass}
+              />
+            </div>
           </div>
 
           <div>

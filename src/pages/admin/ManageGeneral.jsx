@@ -17,8 +17,11 @@ function ManageGeneral() {
   const [status, setStatus] = useState({ type: '', message: '' });
 
   const [formData, setFormData] = useState({
+    aboutTitle: '',
     bio: '',
     location: '',
+    contactHeading: '',
+    contactSubtext: '',
     contactEmail: '',
     contactPhone: '',
     linkedinUrl: '',
@@ -30,19 +33,25 @@ function ManageGeneral() {
 
   useEffect(() => {
     if (data) {
+      const g = data.general;
       setFormData({
+        aboutTitle: g?.aboutTitle ?? 'A bit about me',
         bio:
-          data.general?.bio ||
+          g?.bio ||
           "I'm a passionate Full Stack Developer with expertise in building scalable web applications \nusing modern technologies like React 19, TypeScript, Hono, and the MERN stack.\n\nWith experience at HeadStart, Bluestock Fintech, and Agami Technologies, I've developed \nhigh-performance dashboards, real-time systems, secure authentication flows, and enterprise \nloan management systems. I love solving complex problems and creating intuitive user experiences.\n\nWhen I'm not coding, you'll find me exploring new technologies and writing technical blog \nposts.",
-        location: data.general?.location || 'India',
-        contactEmail: data.general?.contactEmail || 'vibush01@gmail.com',
-        contactPhone: data.general?.contactPhone || '+91 7018235639',
-        linkedinUrl: data.general?.linkedinUrl || 'https://linkedin.com/in/vibush01',
-        githubUrl: data.general?.githubUrl || 'https://github.com/Vibush01',
-        twitterUrl: data.general?.twitterUrl || 'https://twitter.com/vibush01',
-        whatsappUrl: data.general?.whatsappUrl || 'https://wa.me/917018235639',
+        location: g?.location ?? 'India',
+        contactHeading: g?.contactHeading ?? 'Say hello',
+        contactSubtext:
+          g?.contactSubtext ??
+          "Full-stack systems, product engineering, or something interesting you're building — I'm happy to talk.",
+        contactEmail: g?.contactEmail ?? 'vibush01@gmail.com',
+        contactPhone: g?.contactPhone ?? '+91 7018235639',
+        linkedinUrl: g?.linkedinUrl ?? 'https://linkedin.com/in/vibush01',
+        githubUrl: g?.githubUrl ?? 'https://github.com/Vibush01',
+        twitterUrl: g?.twitterUrl ?? 'https://twitter.com/vibush01',
+        whatsappUrl: g?.whatsappUrl ?? 'https://wa.me/917018235639',
         footerText:
-          data.general?.footerText ||
+          g?.footerText ??
           'Full Stack Developer with expertise in React, TypeScript, and the MERN stack. I build scalable web applications with a focus on performance and user experience.',
       });
     }
@@ -116,26 +125,81 @@ function ManageGeneral() {
           <h2 className="font-mono text-base font-bold uppercase tracking-wider text-fg mb-4">
             About Me (Bio)
           </h2>
-          <div>
-            <label className="block font-mono text-xs text-muted mb-2">
-              Who I Am (separate paragraphs with double line breaks)
-            </label>
-            <textarea
-              name="bio"
-              value={formData.bio}
-              onChange={handleChange}
-              rows={6}
-              className={adminTextareaClass}
-              placeholder="I am a passionate Full Stack Developer..."
-            />
+          <div className="space-y-4">
+            <div>
+              <label className="block font-mono text-xs text-muted mb-2">
+                About Section Heading
+              </label>
+              <input
+                type="text"
+                name="aboutTitle"
+                value={formData.aboutTitle}
+                onChange={handleChange}
+                placeholder="A bit about me"
+                className={adminInputClass}
+              />
+            </div>
+            <div>
+              <label className="block font-mono text-xs text-muted mb-2">
+                Who I Am (separate paragraphs with double line breaks)
+              </label>
+              <textarea
+                name="bio"
+                value={formData.bio}
+                onChange={handleChange}
+                rows={6}
+                className={adminTextareaClass}
+                placeholder="I am a passionate Full Stack Developer..."
+              />
+            </div>
           </div>
         </AdminCard>
 
         <AdminCard>
           <h2 className="font-mono text-base font-bold uppercase tracking-wider text-fg mb-4">
-            Contact &amp; Location
+            Contact Section &amp; Location
           </h2>
-          <div className="grid md:grid-cols-3 gap-5">
+          <div className="grid md:grid-cols-2 gap-5 mb-5">
+            <div>
+              <label className="block font-mono text-xs text-muted mb-2">
+                Contact Heading
+              </label>
+              <input
+                type="text"
+                name="contactHeading"
+                value={formData.contactHeading}
+                onChange={handleChange}
+                placeholder="Say hello"
+                className={adminInputClass}
+              />
+            </div>
+            <div>
+              <label className="block font-mono text-xs text-muted mb-2">
+                Base Location (SPEC &amp; Footer)
+              </label>
+              <input
+                type="text"
+                name="location"
+                value={formData.location}
+                onChange={handleChange}
+                placeholder="India"
+                className={adminInputClass}
+              />
+            </div>
+          </div>
+          <div className="mb-5">
+            <label className="block font-mono text-xs text-muted mb-2">
+              Contact Intro Text
+            </label>
+            <textarea
+              name="contactSubtext"
+              value={formData.contactSubtext}
+              onChange={handleChange}
+              rows={2}
+              className={adminTextareaClass}
+            />
+          </div>
+          <div className="grid md:grid-cols-2 gap-5">
             <div>
               <label className="block font-mono text-xs text-muted mb-2">
                 Contact Email
@@ -157,19 +221,6 @@ function ManageGeneral() {
                 name="contactPhone"
                 value={formData.contactPhone}
                 onChange={handleChange}
-                className={adminInputClass}
-              />
-            </div>
-            <div>
-              <label className="block font-mono text-xs text-muted mb-2">
-                Base Location
-              </label>
-              <input
-                type="text"
-                name="location"
-                value={formData.location}
-                onChange={handleChange}
-                placeholder="India"
                 className={adminInputClass}
               />
             </div>

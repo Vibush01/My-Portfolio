@@ -25,7 +25,7 @@ const MENU_ITEMS = [
   { name: 'Hero & Bio', path: '/admin/hero', icon: Sparkles },
   { name: 'Experience', path: '/admin/experience', icon: Briefcase },
   { name: 'Projects', path: '/admin/projects', icon: FolderOpen },
-  { name: 'Skills & Tools', path: '/admin/skills', icon: Wrench },
+  { name: 'Stack & Tools', path: '/admin/skills', icon: Wrench },
   { name: 'Education & Certs', path: '/admin/education', icon: GraduationCap },
   { name: 'Blog Posts', path: '/admin/blog', icon: PenLine },
 ];

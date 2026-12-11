@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import { ArrowDown, ArrowUp, Plus, X } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useData } from '../../context/DataContext';
+import useTheme from '../../hooks/useTheme';
+import ToolIcon from '../../components/ToolIcon';
 import {
   AdminCard,
   AdminPageHeader,
@@ -10,27 +12,28 @@ import {
 } from '../../components/admin/AdminPrimitives';
 
 function ManageSkills() {
+  const { theme } = useTheme();
   const { isGuest } = useAuth();
   const { data, updateData } = useData();
 
-  const [skills, _setSkills] = useState([]);
   const [tools, _setTools] = useState([]);
+  const [skills, _setSkills] = useState([]);
   const [status, setStatus] = useState({ type: '', message: '' });
-
-  const setSkills = (newSkills) => {
-    _setSkills(newSkills);
-    if (!isGuest) updateData('skills', newSkills);
-  };
 
   const setTools = (newTools) => {
     _setTools(newTools);
     if (!isGuest) updateData('tools', newTools);
   };
 
+  const setSkills = (newSkills) => {
+    _setSkills(newSkills);
+    if (!isGuest) updateData('skills', newSkills);
+  };
+
   useEffect(() => {
     if (data) {
-      if (data.skills) _setSkills(data.skills);
       if (data.tools) _setTools(data.tools);
+      if (data.skills) _setSkills(data.skills);
     }
   }, [data]);
 
@@ -50,63 +53,7 @@ function ManageSkills() {
     return newList;
   };
 
-  // Skills handlers
-  const handleAddSkillCategory = (e) => {
-    e.preventDefault();
-    if (isGuest) return setStatus({ type: 'error', message: 'Guest Mode active.' });
-    const val = e.target.elements.catName.value.trim();
-    if (val) {
-      setSkills([...skills, { id: Date.now().toString(), category: val, items: [] }]);
-      e.target.reset();
-    }
-  };
-
-  const handleRemoveSkillCategory = (index) => {
-    if (isGuest) return setStatus({ type: 'error', message: 'Guest Mode active.' });
-    setSkills(skills.filter((_, i) => i !== index));
-  };
-
-  const handleMoveSkillCategory = (index, direction) => {
-    if (isGuest) return setStatus({ type: 'error', message: 'Guest Mode active.' });
-    setSkills(moveItem(skills, index, direction));
-  };
-
-  const handleAddSkill = (catIndex, e) => {
-    e.preventDefault();
-    if (isGuest) return setStatus({ type: 'error', message: 'Guest Mode active.' });
-    const val = e.target.elements.skill.value.trim();
-    if (val && !skills[catIndex].items.includes(val)) {
-      const newSkills = [...skills];
-      newSkills[catIndex] = {
-        ...newSkills[catIndex],
-        items: [...newSkills[catIndex].items, val],
-      };
-      setSkills(newSkills);
-      e.target.reset();
-    }
-  };
-
-  const handleRemoveSkill = (catIndex, skillIndex) => {
-    if (isGuest) return setStatus({ type: 'error', message: 'Guest Mode active.' });
-    const newSkills = [...skills];
-    newSkills[catIndex] = {
-      ...newSkills[catIndex],
-      items: newSkills[catIndex].items.filter((_, i) => i !== skillIndex),
-    };
-    setSkills(newSkills);
-  };
-
-  const handleMoveSkill = (catIndex, skillIndex, direction) => {
-    if (isGuest) return setStatus({ type: 'error', message: 'Guest Mode active.' });
-    const newSkills = [...skills];
-    newSkills[catIndex] = {
-      ...newSkills[catIndex],
-      items: moveItem(newSkills[catIndex].items, skillIndex, direction),
-    };
-    setSkills(newSkills);
-  };
-
-  // Tools handlers
+  // Stack & Tools handlers (live on About section)
   const handleAddToolCategory = (e) => {
     e.preventDefault();
     if (isGuest) return setStatus({ type: 'error', message: 'Guest Mode active.' });
@@ -131,10 +78,10 @@ function ManageSkills() {
     e.preventDefault();
     if (isGuest) return setStatus({ type: 'error', message: 'Guest Mode active.' });
     const name = e.target.elements.toolName.value.trim();
-    const icon = e.target.elements.toolIcon.value.trim();
+    const icon = e.target.elements.toolIcon.value.trim() || '⚡';
     const color = e.target.elements.toolColor.value;
 
-    if (name && icon && !tools[catIndex].items.find((t) => t.name === name)) {
+    if (name && !tools[catIndex].items.find((t) => t.name === name)) {
       const newTools = [...tools];
       newTools[catIndex] = {
         ...newTools[catIndex],
@@ -165,12 +112,18 @@ function ManageSkills() {
     setTools(newTools);
   };
 
+  // Legacy skills cleanup handler (if still stored in Firestore)
+  const handleRemoveLegacySkillCategory = (index) => {
+    if (isGuest) return setStatus({ type: 'error', message: 'Guest Mode active.' });
+    setSkills(skills.filter((_, i) => i !== index));
+  };
+
   return (
     <div className="max-w-6xl mx-auto animate-in fade-in duration-700">
       <AdminPageHeader
-        tag="STACK"
-        title="Manage Skills & Tools"
-        description="Customize categories, reorder items, and update your tech stack."
+        tag="STACK & TOOLS"
+        title="Manage Stack & Tools"
+        description="Customize your tech stack categories and icons displayed in the About section. Known tech names (e.g. React.js, Next.js, TypeScript, Node.js, AWS, Docker, Python, C++, Java) automatically display vector icons."
         action={
           <span
             className={`inline-flex items-center px-3.5 py-2 rounded-lg border font-mono text-xs uppercase tracking-wider ${
@@ -186,148 +139,17 @@ function ManageSkills() {
 
       <AdminStatusBanner status={status} />
 
-      {/* Skills Section */}
+      {/* Live Stack & Tools Section */}
       <AdminCard dashed className="mb-8">
         <div className="flex flex-col sm:flex-row gap-4 justify-between sm:items-center mb-6">
-          <h2 className="font-mono text-base font-bold uppercase tracking-wider text-fg">
-            Technical Skills Categories
-          </h2>
-          <form
-            onSubmit={handleAddSkillCategory}
-            className="flex gap-2 w-full sm:w-auto"
-          >
-            <input
-              type="text"
-              name="catName"
-              placeholder="New Category..."
-              required
-              className={adminInputClass}
-            />
-            <button
-              type="submit"
-              disabled={isGuest}
-              className="px-4 py-2 rounded-lg bg-fg text-bg text-xs font-mono font-medium hover:opacity-85 disabled:opacity-40 whitespace-nowrap cursor-pointer"
-            >
-              + Add Category
-            </button>
-          </form>
-        </div>
-
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-          {skills.map((cat, catIndex) => (
-            <div
-              key={cat.id}
-              className="p-4 border border-border bg-bg flex flex-col"
-            >
-              <div className="flex justify-between items-center mb-4">
-                <div className="flex items-center gap-2">
-                  <div className="flex flex-col">
-                    <button
-                      type="button"
-                      onClick={() => handleMoveSkillCategory(catIndex, 'up')}
-                      disabled={catIndex === 0}
-                      className="text-muted hover:text-accent disabled:opacity-30 cursor-pointer"
-                      aria-label="Move category up"
-                    >
-                      <ArrowUp size={12} />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleMoveSkillCategory(catIndex, 'down')}
-                      disabled={catIndex === skills.length - 1}
-                      className="text-muted hover:text-accent disabled:opacity-30 cursor-pointer"
-                      aria-label="Move category down"
-                    >
-                      <ArrowDown size={12} />
-                    </button>
-                  </div>
-                  <h3 className="font-mono text-sm font-bold uppercase tracking-wider text-accent">
-                    {cat.category}
-                  </h3>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => handleRemoveSkillCategory(catIndex)}
-                  className="font-mono text-xs text-red-500 hover:underline shrink-0 cursor-pointer"
-                >
-                  Delete
-                </button>
-              </div>
-
-              <div className="flex flex-col gap-2 mb-4 flex-1">
-                {cat.items.map((skill, skillIndex) => (
-                  <div
-                    key={skill}
-                    className="flex items-center justify-between px-3 py-1.5 rounded-lg text-sm border border-border bg-surface/60"
-                  >
-                    <div className="flex items-center gap-2 overflow-hidden">
-                      <div className="flex flex-col shrink-0">
-                        <button
-                          type="button"
-                          onClick={() => handleMoveSkill(catIndex, skillIndex, 'up')}
-                          disabled={skillIndex === 0}
-                          className="text-muted hover:text-accent disabled:opacity-30 cursor-pointer"
-                          aria-label="Move skill up"
-                        >
-                          <ArrowUp size={10} />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleMoveSkill(catIndex, skillIndex, 'down')}
-                          disabled={skillIndex === cat.items.length - 1}
-                          className="text-muted hover:text-accent disabled:opacity-30 cursor-pointer"
-                          aria-label="Move skill down"
-                        >
-                          <ArrowDown size={10} />
-                        </button>
-                      </div>
-                      <span className="font-medium truncate text-xs sm:text-sm text-fg">
-                        {skill}
-                      </span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveSkill(catIndex, skillIndex)}
-                      className="text-red-500 hover:text-red-400 shrink-0 ml-2 cursor-pointer"
-                      aria-label={`Remove ${skill}`}
-                    >
-                      <X size={14} />
-                    </button>
-                  </div>
-                ))}
-              </div>
-
-              <form
-                onSubmit={(e) => handleAddSkill(catIndex, e)}
-                className="flex gap-2 mt-auto"
-              >
-                <input
-                  type="text"
-                  name="skill"
-                  placeholder="Add skill..."
-                  required
-                  className={adminInputClass}
-                />
-                <button
-                  type="submit"
-                  disabled={isGuest}
-                  className="px-3 py-2 rounded-lg bg-fg text-bg disabled:opacity-40 shrink-0 cursor-pointer"
-                  aria-label="Add skill"
-                >
-                  <Plus size={15} />
-                </button>
-              </form>
-            </div>
-          ))}
-        </div>
-      </AdminCard>
-
-      {/* Tools Section */}
-      <AdminCard>
-        <div className="flex flex-col sm:flex-row gap-4 justify-between sm:items-center mb-6">
-          <h2 className="font-mono text-base font-bold uppercase tracking-wider text-fg">
-            Tools &amp; Software Categories
-          </h2>
+          <div>
+            <h2 className="font-mono text-base font-bold uppercase tracking-wider text-fg">
+              Stack &amp; Tools Categories (Live on Portfolio)
+            </h2>
+            <p className="text-xs text-muted mt-1">
+              Fallback emoji/image URL is only shown if no vector icon matches the tool name.
+            </p>
+          </div>
           <form
             onSubmit={handleAddToolCategory}
             className="flex gap-2 w-full sm:w-auto"
@@ -352,7 +174,7 @@ function ManageSkills() {
         <div className="grid md:grid-cols-2 gap-4 sm:gap-5">
           {tools.map((cat, catIndex) => (
             <div
-              key={cat.id}
+              key={cat.id || cat.category}
               className="p-4 border border-border bg-bg flex flex-col"
             >
               <div className="flex justify-between items-center mb-4">
@@ -391,10 +213,10 @@ function ManageSkills() {
               </div>
 
               <div className="flex flex-col gap-2 mb-4 flex-1">
-                {cat.items.map((tool, toolIndex) => (
+                {(cat.items || []).map((tool, toolIndex) => (
                   <div
                     key={tool.name}
-                    className="flex items-center justify-between px-3 py-1.5 rounded-lg border border-border bg-surface/60 text-sm"
+                    className="flex items-center justify-between px-3 py-2 rounded-lg border border-border bg-surface/60 text-sm"
                   >
                     <div className="flex items-center gap-2.5 overflow-hidden">
                       <div className="flex flex-col shrink-0">
@@ -418,20 +240,9 @@ function ManageSkills() {
                         </button>
                       </div>
 
-                      {tool.icon.startsWith('http') || tool.icon.startsWith('/') ? (
-                        <img
-                          src={tool.icon}
-                          alt={tool.name}
-                          className="w-5 h-5 object-contain shrink-0"
-                        />
-                      ) : (
-                        <span className="text-sm shrink-0">{tool.icon}</span>
-                      )}
+                      <ToolIcon tool={tool} theme={theme} sizeClass="w-4 h-4" />
 
-                      <span
-                        className="font-medium truncate text-xs sm:text-sm"
-                        style={{ color: tool.color }}
-                      >
+                      <span className="font-medium truncate text-xs sm:text-sm text-fg">
                         {tool.name}
                       </span>
                     </div>
@@ -454,17 +265,17 @@ function ManageSkills() {
                 <div className="flex gap-2 w-full sm:flex-1">
                   <input
                     type="text"
-                    name="toolIcon"
-                    placeholder="URL/Emoji"
+                    name="toolName"
+                    placeholder="Tech Name (e.g. Next.js)"
                     required
-                    className={`w-24 shrink-0 text-center ${adminInputClass}`}
+                    className={adminInputClass}
                   />
                   <input
                     type="text"
-                    name="toolName"
-                    placeholder="Name"
-                    required
-                    className={adminInputClass}
+                    name="toolIcon"
+                    placeholder="Emoji/URL"
+                    defaultValue="⚡"
+                    className={`w-24 shrink-0 text-center ${adminInputClass}`}
                   />
                 </div>
                 <div className="flex gap-2 w-full sm:w-auto">
@@ -488,6 +299,42 @@ function ManageSkills() {
           ))}
         </div>
       </AdminCard>
+
+      {/* Legacy text-only skills notice (kept non-destructive) */}
+      {skills.length > 0 && (
+        <details className="border border-border bg-surface/30 p-4 rounded-lg">
+          <summary className="font-mono text-xs uppercase tracking-widest text-muted cursor-pointer select-none">
+            Legacy Plain-Text Skills ({skills.length} categories — hidden on frontend)
+          </summary>
+          <p className="text-xs text-dim mt-2 mb-4">
+            Plain-text skills were unified into Stack &amp; Tools above. Legacy entries are preserved in Firebase and can be removed here if no longer needed.
+          </p>
+          <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-3">
+            {skills.map((cat, idx) => (
+              <div
+                key={cat.id || idx}
+                className="p-3 border border-border bg-bg flex items-start justify-between gap-2"
+              >
+                <div className="min-w-0">
+                  <div className="font-mono text-xs text-accent uppercase">
+                    {cat.category}
+                  </div>
+                  <div className="text-xs text-muted mt-1 truncate">
+                    {(cat.items || []).join(', ')}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleRemoveLegacySkillCategory(idx)}
+                  className="font-mono text-[0.65rem] text-red-500 hover:underline shrink-0 cursor-pointer"
+                >
+                  Remove
+                </button>
+              </div>
+            ))}
+          </div>
+        </details>
+      )}
     </div>
   );
 }

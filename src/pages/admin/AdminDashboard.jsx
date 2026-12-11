@@ -64,8 +64,8 @@ function AdminDashboard() {
       icon: Settings,
     },
     {
-      name: 'Skills & Tools',
-      desc: 'Organize stack categories and icons',
+      name: 'Stack & Tools',
+      desc: 'Organize tech stack categories and icons',
       path: '/admin/skills',
       icon: Wrench,
     },

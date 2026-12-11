@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useData } from '../../context/DataContext';
 import {
@@ -88,6 +88,33 @@ function ManageExperience() {
       ...prev,
       responsibilities: newResp.length ? newResp : [''],
     }));
+  };
+
+  const handleMove = async (index, direction) => {
+    if (isGuest) return setStatus({ type: 'error', message: 'Guest Mode active.' });
+    if (
+      (direction === 'up' && index === 0) ||
+      (direction === 'down' && index === experiences.length - 1)
+    )
+      return;
+
+    setStatus({ type: 'loading', message: 'Reordering...' });
+    const newExperiences = [...experiences];
+    const targetIndex = direction === 'up' ? index - 1 : index + 1;
+    [newExperiences[index], newExperiences[targetIndex]] = [
+      newExperiences[targetIndex],
+      newExperiences[index],
+    ];
+
+    setExperiences(newExperiences);
+
+    const result = await updateData('experience', newExperiences);
+    if (result.success) {
+      setStatus({ type: 'success', message: 'Experience reordered!' });
+    } else {
+      setStatus({ type: 'error', message: result.error });
+    }
+    setTimeout(() => setStatus({ type: '', message: '' }), 3000);
   };
 
   const handleDelete = async (id) => {
@@ -361,18 +388,40 @@ function ManageExperience() {
       )}
 
       <div className="space-y-4">
-        {experiences.map((exp) => (
+        {experiences.map((exp, index) => (
           <AdminCard
             key={exp.id}
             className="flex flex-col md:flex-row gap-4 justify-between items-start md:items-center"
           >
-            <div>
-              <h3 className="font-mono text-lg font-bold text-fg">{exp.role}</h3>
-              <p className="font-mono text-xs text-muted mt-1">
-                {exp.company} · {exp.startDate} – {exp.endDate}
-              </p>
+            <div className="flex gap-3.5 items-center min-w-0">
+              <div className="flex flex-col gap-1 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => handleMove(index, 'up')}
+                  disabled={index === 0}
+                  aria-label="Move experience up"
+                  className="p-1.5 rounded border border-border text-muted hover:text-fg hover:border-dim disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+                >
+                  <ArrowUp size={13} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleMove(index, 'down')}
+                  disabled={index === experiences.length - 1}
+                  aria-label="Move experience down"
+                  className="p-1.5 rounded border border-border text-muted hover:text-fg hover:border-dim disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+                >
+                  <ArrowDown size={13} />
+                </button>
+              </div>
+              <div className="min-w-0">
+                <h3 className="font-mono text-lg font-bold text-fg">{exp.role}</h3>
+                <p className="font-mono text-xs text-muted mt-1">
+                  {exp.company} · {exp.startDate} – {exp.endDate}
+                </p>
+              </div>
             </div>
-            <div className="flex gap-2 w-full md:w-auto">
+            <div className="flex gap-2 w-full md:w-auto shrink-0">
               <button
                 type="button"
                 onClick={() => handleEdit(exp)}

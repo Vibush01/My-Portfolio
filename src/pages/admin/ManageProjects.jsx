@@ -29,6 +29,7 @@ function ManageProjects() {
   const [formData, setFormData] = useState({
     title: '',
     subtitle: '',
+    status: '',
     description: '',
     image: '',
     gradientStart: '#3b82f6',
@@ -46,6 +47,7 @@ function ManageProjects() {
     setEditingId(project.id);
     setFormData({
       ...project,
+      status: project.status || '',
       github: project.github || '',
       live: project.live || '',
       image: project.image || '',
@@ -63,6 +65,7 @@ function ManageProjects() {
     setFormData({
       title: '',
       subtitle: '',
+      status: '',
       description: '',
       image: '',
       gradientStart: '#3b82f6',
@@ -182,6 +185,7 @@ function ManageProjects() {
       id: editingId === 'new' || !editingId ? Date.now() : editingId,
       title: formData.title,
       subtitle: formData.subtitle,
+      status: formData.status.trim() || null,
       description: formData.description,
       image: uploadedImageUrl,
       gradient: [formData.gradientStart, formData.gradientEnd],
@@ -238,7 +242,7 @@ function ManageProjects() {
           </h2>
 
           <form onSubmit={handleSubmit} className="space-y-5">
-            <div className="grid md:grid-cols-2 gap-5">
+            <div className="grid md:grid-cols-3 gap-5">
               <div>
                 <label className="block font-mono text-xs text-muted mb-2">
                   Project Title
@@ -254,7 +258,7 @@ function ManageProjects() {
               </div>
               <div>
                 <label className="block font-mono text-xs text-muted mb-2">
-                  Subtitle
+                  Subtitle / Category
                 </label>
                 <input
                   type="text"
@@ -262,6 +266,19 @@ function ManageProjects() {
                   value={formData.subtitle}
                   onChange={handleChange}
                   required
+                  className={adminInputClass}
+                />
+              </div>
+              <div>
+                <label className="block font-mono text-xs text-muted mb-2">
+                  Status Badge (optional)
+                </label>
+                <input
+                  type="text"
+                  name="status"
+                  value={formData.status}
+                  onChange={handleChange}
+                  placeholder="e.g. Live, Built, Prototype"
                   className={adminInputClass}
                 />
               </div>

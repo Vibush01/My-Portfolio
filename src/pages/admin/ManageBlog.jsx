@@ -171,8 +171,6 @@ function ManageBlog() {
       newBlogs = [finalData, ...blogs];
     }
 
-    newBlogs.sort((a, b) => new Date(b.date) - new Date(a.date));
-
     const result = await updateData('blog', newBlogs);
 
     if (result.success) {
