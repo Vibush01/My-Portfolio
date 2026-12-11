@@ -36,6 +36,10 @@ function ManageProjects() {
     gradientEnd: '#2563eb',
     tags: '',
     features: [''],
+    deepDiveHeadline: '',
+    deepDiveStepsTitle: '',
+    deepDiveNotes: '',
+    deepDiveCallout: '',
     github: '',
     live: '',
     featured: false,
@@ -51,6 +55,10 @@ function ManageProjects() {
       github: project.github || '',
       live: project.live || '',
       image: project.image || '',
+      deepDiveHeadline: project.deepDiveHeadline || '',
+      deepDiveStepsTitle: project.deepDiveStepsTitle || '',
+      deepDiveNotes: project.deepDiveNotes || '',
+      deepDiveCallout: project.deepDiveCallout || '',
       gradientStart: project.gradient?.[0] || '#3b82f6',
       gradientEnd: project.gradient?.[1] || '#2563eb',
       tags: (project.tags || []).join(', '),
@@ -72,6 +80,10 @@ function ManageProjects() {
       gradientEnd: '#2563eb',
       tags: '',
       features: [''],
+      deepDiveHeadline: '',
+      deepDiveStepsTitle: '',
+      deepDiveNotes: '',
+      deepDiveCallout: '',
       github: '',
       live: '',
       featured: false,
@@ -191,6 +203,10 @@ function ManageProjects() {
       gradient: [formData.gradientStart, formData.gradientEnd],
       tags: tagsArray,
       features: featuresArray,
+      deepDiveHeadline: formData.deepDiveHeadline.trim() || null,
+      deepDiveStepsTitle: formData.deepDiveStepsTitle.trim() || null,
+      deepDiveNotes: formData.deepDiveNotes.trim() || null,
+      deepDiveCallout: formData.deepDiveCallout.trim() || null,
       github: formData.github || null,
       live: formData.live || null,
       featured: formData.featured,
@@ -435,6 +451,66 @@ function ManageProjects() {
               </div>
             </div>
 
+            <div className="border-t border-dashed border-border pt-5 space-y-4">
+              <div className="font-mono text-xs uppercase tracking-widest text-accent">
+                {'// DEEP DIVE CASE STUDY (PROJECTS PAGE BOTTOM SECTION)'}
+              </div>
+              <div className="grid md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block font-mono text-xs text-muted mb-2">
+                    Case Study Headline (optional)
+                  </label>
+                  <input
+                    type="text"
+                    name="deepDiveHeadline"
+                    value={formData.deepDiveHeadline}
+                    onChange={handleChange}
+                    placeholder="e.g. Role-based fitness SaaS built for real-time ops."
+                    className={adminInputClass}
+                  />
+                </div>
+                <div>
+                  <label className="block font-mono text-xs text-muted mb-2">
+                    Steps Box Title (optional)
+                  </label>
+                  <input
+                    type="text"
+                    name="deepDiveStepsTitle"
+                    value={formData.deepDiveStepsTitle}
+                    onChange={handleChange}
+                    placeholder="The system, end to end"
+                    className={adminInputClass}
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block font-mono text-xs text-muted mb-2">
+                  Engineering Notes (optional — separate paragraphs with blank lines)
+                </label>
+                <textarea
+                  name="deepDiveNotes"
+                  value={formData.deepDiveNotes}
+                  onChange={handleChange}
+                  rows={3}
+                  placeholder="Share architecture trade-offs, performance improvements, or lessons learned..."
+                  className={adminTextareaClass}
+                />
+              </div>
+              <div>
+                <label className="block font-mono text-xs text-muted mb-2">
+                  Highlighted Takeaway Callout (optional)
+                </label>
+                <input
+                  type="text"
+                  name="deepDiveCallout"
+                  value={formData.deepDiveCallout}
+                  onChange={handleChange}
+                  placeholder="Key takeaway or architectural summary..."
+                  className={adminInputClass}
+                />
+              </div>
+            </div>
+
             <div className="flex items-center gap-3 py-1">
               <input
                 type="checkbox"
@@ -448,7 +524,7 @@ function ManageProjects() {
                 htmlFor="featured"
                 className="text-sm font-medium text-fg cursor-pointer"
               >
-                Featured Project (Displays in featured showcase)
+                Featured Project (Displays in featured showcase &amp; deep dive)
               </label>
             </div>
 

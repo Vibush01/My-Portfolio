@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { ArrowUpRight, ExternalLink } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, ExternalLink } from 'lucide-react';
 import { SiGithub } from 'react-icons/si';
 import { useData } from '../context/DataContext';
 import SectionHeader from '../components/SectionHeader';
@@ -70,6 +70,12 @@ export default function ProjectsPage() {
                         className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
                       />
                     </Link>
+                    <a
+                      href={`#build-${project.id}`}
+                      className="inline-flex items-center gap-1 text-xs font-mono text-muted hover:text-accent transition-colors"
+                    >
+                      <ArrowDown size={12} /> Deep dive
+                    </a>
                     {project.live && project.live !== '#' && (
                       <a
                         href={project.live}
@@ -137,7 +143,7 @@ export default function ProjectsPage() {
       )}
 
       {moreBuilds.length > 0 && (
-        <section aria-labelledby="more-builds">
+        <section aria-labelledby="more-builds" className="mb-16">
           <h2
             id="more-builds"
             className="font-mono text-sm uppercase tracking-widest text-muted mb-5"
@@ -203,6 +209,92 @@ export default function ProjectsPage() {
           </div>
         </section>
       )}
+
+      {/* Deep-dive case study sections matching Portfolio1 */}
+      {featuredProjects.map((project, idx) => {
+        const notesParagraphs = project.deepDiveNotes
+          ? project.deepDiveNotes
+              .split(/\n{2,}/)
+              .map((p) => p.trim())
+              .filter(Boolean)
+          : [];
+
+        const callout =
+          project.deepDiveCallout ||
+          (project.tags?.length > 0
+            ? `Core stack: ${project.tags.join(', ')}. Built with a focus on reliability, maintainability, and responsive UX.`
+            : '');
+
+        return (
+          <section
+            key={`deep-dive-${project.id || idx}`}
+            id={`build-${project.id}`}
+            className="scroll-mt-24 border-t border-border pt-10 mb-16 last:mb-0"
+          >
+            <p className="font-mono text-xs text-accent uppercase tracking-widest mb-3">
+              {String(idx + 1).padStart(2, '0')} · {project.title} ·{' '}
+              {project.status || project.subtitle}
+            </p>
+            <h2 className="font-mono text-2xl font-bold tracking-tight mb-6 text-fg">
+              {project.deepDiveHeadline || project.subtitle || project.title}
+            </h2>
+
+            <div className="space-y-5 text-sm text-muted leading-[1.8]">
+              <p>{project.description}</p>
+
+              {project.features?.length > 0 && (
+                <div className="border border-dashed border-border bg-surface/40 p-5">
+                  <h3 className="text-fg font-medium mb-3">
+                    {project.deepDiveStepsTitle || 'The system, end to end'}
+                  </h3>
+                  <ol className="list-decimal pl-5 space-y-2">
+                    {project.features.map((feat, fIdx) => (
+                      <li key={fIdx}>{feat}</li>
+                    ))}
+                  </ol>
+                </div>
+              )}
+
+              {notesParagraphs.map((para, pIdx) => (
+                <p key={pIdx}>{para}</p>
+              ))}
+
+              {callout && (
+                <p className="border-l-2 border-accent pl-4">{callout}</p>
+              )}
+
+              <div className="flex flex-wrap items-center gap-5 pt-1">
+                <Link
+                  to={`/projects/${project.id}`}
+                  className="inline-block text-fg underline underline-offset-4 hover:text-accent transition-colors"
+                >
+                  Open full project breakdown ↗
+                </Link>
+                {project.live && project.live !== '#' && (
+                  <a
+                    href={project.live}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-block text-fg underline underline-offset-4 hover:text-accent transition-colors"
+                  >
+                    View live deployment ↗
+                  </a>
+                )}
+                {project.github && (
+                  <a
+                    href={project.github}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-block text-fg underline underline-offset-4 hover:text-accent transition-colors"
+                  >
+                    Read source on GitHub ↗
+                  </a>
+                )}
+              </div>
+            </div>
+          </section>
+        );
+      })}
     </div>
   );
 }
