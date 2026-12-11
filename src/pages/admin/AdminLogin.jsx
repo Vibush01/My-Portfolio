@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AlertCircle, ArrowLeft, Lock, Moon, Sun } from 'lucide-react';
+import { AlertCircle, ArrowLeft, Eye, EyeOff, Lock, Moon, Sun } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import useTheme from '../../hooks/useTheme';
 import Starfield from '../../components/Starfield';
@@ -9,6 +9,7 @@ import CornerDots from '../../components/CornerDots';
 function AdminLogin() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const { login, loginAsGuest } = useAuth();
@@ -22,10 +23,17 @@ function AdminLogin() {
     try {
       setError('');
       setLoading(true);
-      await login(email, password);
+      await login(email.trim(), password);
       navigate('/admin/dashboard');
     } catch (err) {
-      setError('Failed to log in. Please check your credentials.');
+      const code = err?.code || '';
+      if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
+        setError('Invalid email or password for this Firebase project.');
+      } else if (code === 'auth/too-many-requests') {
+        setError('Too many failed attempts. Please wait a bit and try again.');
+      } else {
+        setError('Failed to log in. Please check your credentials.');
+      }
       console.error(err);
     } finally {
       setLoading(false);
@@ -78,7 +86,7 @@ function AdminLogin() {
           </div>
 
           {error && (
-            <div className="mb-6 p-3.5 rounded-lg bg-red-500/10 border border-red-500/30 text-red-400 text-xs font-mono flex items-center gap-2">
+            <div className="mb-6 p-3.5 rounded-lg bg-red-500/10 border border-red-500/30 text-red-400 text-xs font-sans flex items-center gap-2">
               <AlertCircle size={15} className="shrink-0" />
               <span>{error}</span>
             </div>
@@ -103,14 +111,24 @@ function AdminLogin() {
               <label className="block font-mono text-xs uppercase tracking-wider text-muted mb-2">
                 Password
               </label>
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                className="w-full px-3.5 py-2.5 rounded-lg border border-border bg-surface text-fg placeholder:text-dim text-sm outline-none focus:border-accent transition-colors"
-                placeholder="••••••••"
-              />
+              <div className="relative">
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  className="w-full px-3.5 py-2.5 pr-10 rounded-lg border border-border bg-surface text-fg placeholder:text-dim text-sm outline-none focus:border-accent transition-colors"
+                  placeholder="••••••••"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-fg transition-colors cursor-pointer"
+                >
+                  {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+                </button>
+              </div>
             </div>
 
             <button
