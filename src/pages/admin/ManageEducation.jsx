@@ -1,13 +1,19 @@
 import { useState, useEffect } from 'react';
-import useTheme from '../../hooks/useTheme';
+import { ArrowDown, ArrowUp } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useData } from '../../context/DataContext';
+import {
+  AdminCard,
+  AdminPageHeader,
+  AdminStatusBanner,
+  adminBtnPrimaryClass,
+  adminInputClass,
+} from '../../components/admin/AdminPrimitives';
 
 function ManageEducation() {
-  const { theme } = useTheme();
   const { isGuest } = useAuth();
   const { data, updateData } = useData();
-  
+
   const [education, setEducation] = useState([]);
   const [certs, setCerts] = useState([]);
   const [status, setStatus] = useState({ type: '', message: '' });
@@ -19,19 +25,22 @@ function ManageEducation() {
     }
   }, [data]);
 
-  // Generic Reorder Function
   const handleMove = async (list, type, index, direction) => {
     if (isGuest) return setStatus({ type: 'error', message: 'Guest Mode active.' });
     if (
-      (direction === 'up' && index === 0) || 
+      (direction === 'up' && index === 0) ||
       (direction === 'down' && index === list.length - 1)
-    ) return;
-    
+    )
+      return;
+
     setStatus({ type: 'loading', message: 'Reordering...' });
     const newList = [...list];
     const targetIndex = direction === 'up' ? index - 1 : index + 1;
-    [newList[index], newList[targetIndex]] = [newList[targetIndex], newList[index]];
-    
+    [newList[index], newList[targetIndex]] = [
+      newList[targetIndex],
+      newList[index],
+    ];
+
     if (type === 'education') setEducation(newList);
     else setCerts(newList);
 
@@ -46,10 +55,10 @@ function ManageEducation() {
 
   const handleDelete = async (list, type, index) => {
     if (isGuest) return setStatus({ type: 'error', message: 'Guest Mode active.' });
-    
+
     setStatus({ type: 'loading', message: 'Deleting...' });
     const newList = list.filter((_, i) => i !== index);
-    
+
     const result = await updateData(type, newList);
     if (result.success) {
       if (type === 'education') setEducation(newList);
@@ -64,15 +73,15 @@ function ManageEducation() {
   const handleAddEdu = async (e) => {
     e.preventDefault();
     if (isGuest) return setStatus({ type: 'error', message: 'Guest Mode active.' });
-    
+
     const degree = e.target.degree.value.trim();
     const school = e.target.school.value.trim();
     const year = e.target.year.value.trim();
-    
+
     if (degree && school && year) {
       setStatus({ type: 'loading', message: 'Adding...' });
       const newList = [{ degree, school, year }, ...education];
-      
+
       const result = await updateData('education', newList);
       if (result.success) {
         setEducation(newList);
@@ -88,15 +97,15 @@ function ManageEducation() {
   const handleAddCert = async (e) => {
     e.preventDefault();
     if (isGuest) return setStatus({ type: 'error', message: 'Guest Mode active.' });
-    
+
     const name = e.target.name.value.trim();
     const source = e.target.source.value.trim();
     const icon = e.target.icon.value.trim();
-    
+
     if (name && source && icon) {
       setStatus({ type: 'loading', message: 'Adding...' });
       const newList = [{ id: Date.now(), name, source, icon }, ...certs];
-      
+
       const result = await updateData('certifications', newList);
       if (result.success) {
         setCerts(newList);
@@ -110,79 +119,188 @@ function ManageEducation() {
   };
 
   return (
-    <div className="max-w-6xl mx-auto">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold mb-2">Manage Education & Certifications</h1>
-        <p className={theme === 'dark' ? 'text-zinc-400' : 'text-slate-600'}>
-          Update your academic background and professional certificates.
-        </p>
-      </div>
+    <div className="max-w-6xl mx-auto animate-in fade-in duration-700">
+      <AdminPageHeader
+        tag="CREDENTIALS"
+        title="Manage Education & Certifications"
+        description="Update your academic background and professional certificates."
+      />
 
-      {status.message && (
-        <div className={`p-4 rounded-xl mb-6 font-medium ${status.type === 'error' ? 'bg-red-500/10 text-red-500' : status.type === 'loading' ? 'bg-indigo-500/10 text-indigo-500' : 'bg-green-500/10 text-green-500'}`}>
-          {status.message}
-        </div>
-      )}
+      <AdminStatusBanner status={status} />
 
-      <div className="grid lg:grid-cols-2 gap-8">
-        
+      <div className="grid lg:grid-cols-2 gap-6">
         {/* Education Section */}
-        <div className={`p-6 rounded-2xl border ${theme === 'dark' ? 'bg-neutral-950 border-neutral-800' : 'bg-white border-slate-200'}`}>
-          <h2 className="text-xl font-bold mb-6">Education</h2>
-          
-          <form onSubmit={handleAddEdu} className="flex flex-col gap-3 mb-6 p-4 rounded-xl border border-dashed border-indigo-500/30 bg-indigo-500/5">
-            <input type="text" name="degree" placeholder="Degree / Course" required className={`px-3 py-2 rounded-lg border outline-none transition-all focus:ring-2 focus:ring-indigo-500/30 text-sm ${theme === 'dark' ? 'bg-black border-neutral-700 focus:border-indigo-500' : 'bg-slate-50 border-slate-200 focus:border-indigo-500'}`} />
-            <input type="text" name="school" placeholder="School / University" required className={`px-3 py-2 rounded-lg border outline-none transition-all focus:ring-2 focus:ring-indigo-500/30 text-sm ${theme === 'dark' ? 'bg-black border-neutral-700 focus:border-indigo-500' : 'bg-slate-50 border-slate-200 focus:border-indigo-500'}`} />
-            <input type="text" name="year" placeholder="Year (e.g. 2022 - 2026)" required className={`px-3 py-2 rounded-lg border outline-none transition-all focus:ring-2 focus:ring-indigo-500/30 text-sm ${theme === 'dark' ? 'bg-black border-neutral-700 focus:border-indigo-500' : 'bg-slate-50 border-slate-200 focus:border-indigo-500'}`} />
-            <button type="submit" disabled={isGuest} className="mt-1 px-4 py-2 bg-indigo-500 text-white rounded-lg text-sm font-bold disabled:opacity-50">+ Add Education</button>
+        <AdminCard dashed>
+          <h2 className="font-mono text-base font-bold uppercase tracking-wider text-fg mb-5">
+            Education
+          </h2>
+
+          <form
+            onSubmit={handleAddEdu}
+            className="flex flex-col gap-3 mb-6 p-4 border border-dashed border-accent/40 bg-accent/5"
+          >
+            <input
+              type="text"
+              name="degree"
+              placeholder="Degree / Course"
+              required
+              className={adminInputClass}
+            />
+            <input
+              type="text"
+              name="school"
+              placeholder="School / University"
+              required
+              className={adminInputClass}
+            />
+            <input
+              type="text"
+              name="year"
+              placeholder="Year (e.g. 2022 - 2026)"
+              required
+              className={adminInputClass}
+            />
+            <button
+              type="submit"
+              disabled={isGuest}
+              className={`mt-1 ${adminBtnPrimaryClass}`}
+            >
+              + Add Education
+            </button>
           </form>
 
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-3">
             {education.map((edu, index) => (
-              <div key={index} className={`p-4 rounded-xl border flex gap-4 ${theme === 'dark' ? 'bg-black/50 border-neutral-800' : 'bg-slate-50 border-slate-200'}`}>
-                <div className="flex flex-col gap-1">
-                  <button onClick={() => handleMove(education, 'education', index, 'up')} disabled={index === 0} className="text-xs hover:text-indigo-500 disabled:opacity-30">▲</button>
-                  <button onClick={() => handleMove(education, 'education', index, 'down')} disabled={index === education.length - 1} className="text-xs hover:text-indigo-500 disabled:opacity-30">▼</button>
+              <div
+                key={index}
+                className="p-4 border border-border bg-bg flex gap-3.5 items-start"
+              >
+                <div className="flex flex-col gap-1 pt-0.5">
+                  <button
+                    type="button"
+                    onClick={() => handleMove(education, 'education', index, 'up')}
+                    disabled={index === 0}
+                    className="text-muted hover:text-accent disabled:opacity-30 cursor-pointer"
+                    aria-label="Move education up"
+                  >
+                    <ArrowUp size={13} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleMove(education, 'education', index, 'down')}
+                    disabled={index === education.length - 1}
+                    className="text-muted hover:text-accent disabled:opacity-30 cursor-pointer"
+                    aria-label="Move education down"
+                  >
+                    <ArrowDown size={13} />
+                  </button>
                 </div>
-                <div className="flex-1">
-                  <h3 className="font-bold">{edu.degree}</h3>
-                  <p className={`text-sm ${theme === 'dark' ? 'text-zinc-400' : 'text-slate-600'}`}>{edu.school} • {edu.year}</p>
+                <div className="flex-1 min-w-0">
+                  <h3 className="font-mono text-sm font-bold text-fg">
+                    {edu.degree}
+                  </h3>
+                  <p className="text-xs text-muted mt-1">
+                    {edu.school} · {edu.year}
+                  </p>
                 </div>
-                <button onClick={() => handleDelete(education, 'education', index)} className="text-red-500 hover:text-red-600 text-sm font-medium">Delete</button>
+                <button
+                  type="button"
+                  onClick={() => handleDelete(education, 'education', index)}
+                  className="font-mono text-xs text-red-500 hover:underline shrink-0 cursor-pointer"
+                >
+                  Delete
+                </button>
               </div>
             ))}
           </div>
-        </div>
+        </AdminCard>
 
         {/* Certifications Section */}
-        <div className={`p-6 rounded-2xl border ${theme === 'dark' ? 'bg-neutral-950 border-neutral-800' : 'bg-white border-slate-200'}`}>
-          <h2 className="text-xl font-bold mb-6">Certifications</h2>
-          
-          <form onSubmit={handleAddCert} className="flex flex-col gap-3 mb-6 p-4 rounded-xl border border-dashed border-indigo-500/30 bg-indigo-500/5">
-            <input type="text" name="name" placeholder="Certificate Name" required className={`px-3 py-2 rounded-lg border outline-none transition-all focus:ring-2 focus:ring-indigo-500/30 text-sm ${theme === 'dark' ? 'bg-black border-neutral-700 focus:border-indigo-500' : 'bg-slate-50 border-slate-200 focus:border-indigo-500'}`} />
-            <input type="text" name="source" placeholder="Issuer (e.g. Meta)" required className={`px-3 py-2 rounded-lg border outline-none transition-all focus:ring-2 focus:ring-indigo-500/30 text-sm ${theme === 'dark' ? 'bg-black border-neutral-700 focus:border-indigo-500' : 'bg-slate-50 border-slate-200 focus:border-indigo-500'}`} />
-            <input type="text" name="icon" placeholder="Emoji Icon (e.g. ♾️)" required className={`px-3 py-2 rounded-lg border outline-none transition-all focus:ring-2 focus:ring-indigo-500/30 text-sm ${theme === 'dark' ? 'bg-black border-neutral-700 focus:border-indigo-500' : 'bg-slate-50 border-slate-200 focus:border-indigo-500'}`} />
-            <button type="submit" disabled={isGuest} className="mt-1 px-4 py-2 bg-indigo-500 text-white rounded-lg text-sm font-bold disabled:opacity-50">+ Add Certification</button>
+        <AdminCard dashed>
+          <h2 className="font-mono text-base font-bold uppercase tracking-wider text-fg mb-5">
+            Certifications
+          </h2>
+
+          <form
+            onSubmit={handleAddCert}
+            className="flex flex-col gap-3 mb-6 p-4 border border-dashed border-accent/40 bg-accent/5"
+          >
+            <input
+              type="text"
+              name="name"
+              placeholder="Certificate Name"
+              required
+              className={adminInputClass}
+            />
+            <input
+              type="text"
+              name="source"
+              placeholder="Issuer (e.g. Coursera)"
+              required
+              className={adminInputClass}
+            />
+            <input
+              type="text"
+              name="icon"
+              placeholder="Emoji Icon (e.g. 🚀)"
+              required
+              className={adminInputClass}
+            />
+            <button
+              type="submit"
+              disabled={isGuest}
+              className={`mt-1 ${adminBtnPrimaryClass}`}
+            >
+              + Add Certification
+            </button>
           </form>
 
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-3">
             {certs.map((cert, index) => (
-              <div key={cert.id || index} className={`p-4 rounded-xl border flex gap-4 items-center ${theme === 'dark' ? 'bg-black/50 border-neutral-800' : 'bg-slate-50 border-slate-200'}`}>
+              <div
+                key={cert.id || index}
+                className="p-4 border border-border bg-bg flex gap-3.5 items-center"
+              >
                 <div className="flex flex-col gap-1">
-                  <button onClick={() => handleMove(certs, 'certifications', index, 'up')} disabled={index === 0} className="text-xs hover:text-indigo-500 disabled:opacity-30">▲</button>
-                  <button onClick={() => handleMove(certs, 'certifications', index, 'down')} disabled={index === certs.length - 1} className="text-xs hover:text-indigo-500 disabled:opacity-30">▼</button>
+                  <button
+                    type="button"
+                    onClick={() => handleMove(certs, 'certifications', index, 'up')}
+                    disabled={index === 0}
+                    className="text-muted hover:text-accent disabled:opacity-30 cursor-pointer"
+                    aria-label="Move certification up"
+                  >
+                    <ArrowUp size={13} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleMove(certs, 'certifications', index, 'down')
+                    }
+                    disabled={index === certs.length - 1}
+                    className="text-muted hover:text-accent disabled:opacity-30 cursor-pointer"
+                    aria-label="Move certification down"
+                  >
+                    <ArrowDown size={13} />
+                  </button>
                 </div>
-                <div className="text-2xl">{cert.icon}</div>
-                <div className="flex-1">
-                  <h3 className="font-bold">{cert.name}</h3>
-                  <p className={`text-sm ${theme === 'dark' ? 'text-zinc-400' : 'text-slate-600'}`}>{cert.source}</p>
+                <div className="text-xl shrink-0">{cert.icon}</div>
+                <div className="flex-1 min-w-0">
+                  <h3 className="font-mono text-sm font-bold text-fg">
+                    {cert.name}
+                  </h3>
+                  <p className="text-xs text-muted mt-0.5">{cert.source}</p>
                 </div>
-                <button onClick={() => handleDelete(certs, 'certifications', index)} className="text-red-500 hover:text-red-600 text-sm font-medium">Delete</button>
+                <button
+                  type="button"
+                  onClick={() => handleDelete(certs, 'certifications', index)}
+                  className="font-mono text-xs text-red-500 hover:underline shrink-0 cursor-pointer"
+                >
+                  Delete
+                </button>
               </div>
             ))}
           </div>
-        </div>
-
+        </AdminCard>
       </div>
     </div>
   );
