@@ -1,12 +1,15 @@
 import { useState } from 'react';
-import { ChevronLeft, ChevronRight, GraduationCap, Award } from 'lucide-react';
+import { Award, ChevronLeft, ChevronRight, GraduationCap, Layers } from 'lucide-react';
 import { useData } from '../../context/DataContext';
+import useTheme from '../../hooks/useTheme';
 import SectionHeader from '../SectionHeader';
 import CornerDots from '../CornerDots';
+import ToolIcon from '../ToolIcon';
 
 export default function About() {
+  const { theme } = useTheme();
   const { data } = useData();
-  const skills = data?.skills || [];
+  const tools = data?.tools || [];
   const education = data?.education || [];
   const certifications = data?.certifications || [];
 
@@ -29,12 +32,14 @@ export default function About() {
     ? data.general.bio.split('\n').map((p) => p.trim()).filter(Boolean)
     : defaultBio;
 
+  const aboutTitle = data?.general?.aboutTitle || 'A bit about me';
+
   return (
     <section id="about" className="mb-16">
-      <SectionHeader label="About" index="01/05" />
+      <SectionHeader label="About" index="01/04" />
 
       <h2 className="font-mono text-2xl sm:text-3xl font-bold tracking-tight mb-6 text-fg">
-        A bit about me
+        {aboutTitle}
       </h2>
 
       <div className="text-[0.95rem] leading-[1.8] text-muted max-w-2xl space-y-5 mb-12">
@@ -125,25 +130,40 @@ export default function About() {
         </div>
       </div>
 
-      {/* Technical Skills */}
-      {skills.length > 0 && (
-        <div className="border-t border-border pt-7">
-          <h3 className="font-mono text-sm uppercase tracking-widest text-muted mb-5">
-            Technical Skills
-          </h3>
-          <div className="grid sm:grid-cols-2 gap-5">
-            {skills.map((skillCategory) => (
-              <div key={skillCategory.id || skillCategory.category}>
-                <h4 className="font-mono text-xs uppercase tracking-widest text-accent mb-2.5">
-                  {skillCategory.category}
-                </h4>
+      {/* Unified Stack & Tools */}
+      {tools.length > 0 && (
+        <div id="tools" className="border-t border-border pt-8">
+          <div className="flex flex-wrap items-baseline justify-between gap-3 mb-2">
+            <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-muted">
+              <Layers size={14} className="text-accent" />
+              <span>Stack &amp; Tools</span>
+            </div>
+            <span className="font-mono text-[0.65rem] uppercase tracking-widest text-dim">
+              Core Technologies
+            </span>
+          </div>
+          <p className="text-sm text-muted leading-relaxed mb-6 max-w-2xl">
+            Languages, frameworks, cloud platforms, and developer tools I build with daily.
+          </p>
+
+          <div className="grid sm:grid-cols-2 gap-6">
+            {tools.map((toolCategory) => (
+              <div
+                key={toolCategory.id || toolCategory.category}
+                className="relative border border-dashed border-border bg-surface/30 p-4"
+              >
+                <CornerDots />
+                <h3 className="font-mono text-[0.7rem] uppercase tracking-widest text-accent mb-3">
+                  {toolCategory.category}
+                </h3>
                 <ul className="flex flex-wrap gap-2">
-                  {(skillCategory.items || []).map((skill, idx) => (
+                  {(toolCategory.items || []).map((tool, index) => (
                     <li
-                      key={idx}
-                      className="rounded-lg border border-border bg-surface/40 px-3 py-1.5 text-xs text-muted"
+                      key={tool.name || index}
+                      className="inline-flex items-center gap-2 rounded-lg border border-border bg-bg px-3 py-1.5 text-xs sm:text-sm text-fg hover:border-accent transition-colors"
                     >
-                      {skill}
+                      <ToolIcon tool={tool} theme={theme} sizeClass="w-4 h-4" />
+                      <span>{tool.name}</span>
                     </li>
                   ))}
                 </ul>

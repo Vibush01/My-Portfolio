@@ -38,7 +38,7 @@ export default function ExperiencePage() {
         Production software, scalable frontends, and backend engineering across internships.
       </p>
 
-      <SectionHeader label="Experience" index="03/05" />
+      <SectionHeader label="Experience" index="03/04" />
 
       <div className="flex flex-col gap-5">
         {roles.map((item, idx) => (

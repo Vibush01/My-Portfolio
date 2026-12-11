@@ -24,7 +24,7 @@ export default function BlogPage() {
         Notes on building scalable React apps, backend architecture, and engineering fundamentals.
       </p>
 
-      <SectionHeader label="Writing" index="04/05" />
+      <SectionHeader label="Writing" index="04/04" />
 
       <div className="flex flex-col mb-12">
         {blogPosts.map((post) => (

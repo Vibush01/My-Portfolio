@@ -31,7 +31,7 @@ export default function ProjectsPage() {
         A selection of full-stack applications, dashboards, and engineering builds.
       </p>
 
-      <SectionHeader label="Projects" index="02/05" />
+      <SectionHeader label="Projects" index="02/04" />
 
       {featuredProjects.length > 0 && (
         <section aria-label="Featured projects" className="flex flex-col gap-6 mb-14">
