@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Plus, X } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useData } from '../../context/DataContext';
 import {
@@ -11,14 +12,31 @@ import {
   adminTextareaClass,
 } from '../../components/admin/AdminPrimitives';
 
+const DEFAULT_OUTSIDE_INTERESTS = [
+  'System Design',
+  'Technical Writing',
+  'Open Source',
+  'Product Thinking',
+  'Space',
+  'Technology',
+  'Psychology',
+  'History',
+  'Fitness',
+];
+
 function ManageGeneral() {
   const { isGuest } = useAuth();
   const { data, updateData } = useData();
   const [status, setStatus] = useState({ type: '', message: '' });
+  const [newInterest, setNewInterest] = useState('');
 
   const [formData, setFormData] = useState({
     aboutTitle: '',
     bio: '',
+    outsideTitle: '',
+    outsideBio: '',
+    outsideInterests: DEFAULT_OUTSIDE_INTERESTS,
+    showOutsideSection: true,
     location: '',
     contactHeading: '',
     contactSubtext: '',
@@ -39,6 +57,14 @@ function ManageGeneral() {
         bio:
           g?.bio ||
           "I'm a passionate Full Stack Developer with expertise in building scalable web applications \nusing modern technologies like React 19, TypeScript, Hono, and the MERN stack.\n\nWith experience at HeadStart, Bluestock Fintech, and Agami Technologies, I've developed \nhigh-performance dashboards, real-time systems, secure authentication flows, and enterprise \nloan management systems. I love solving complex problems and creating intuitive user experiences.\n\nWhen I'm not coding, you'll find me exploring new technologies and writing technical blog \nposts.",
+        outsideTitle: g?.outsideTitle ?? 'Outside the code',
+        outsideBio:
+          g?.outsideBio ??
+          'My curiosity goes in a few directions beyond software engineering. I enjoy exploring system design, product thinking, space and technology, psychology, history, and fitness. Always happy to dive deep into how things work.',
+        outsideInterests: Array.isArray(g?.outsideInterests)
+          ? g.outsideInterests
+          : DEFAULT_OUTSIDE_INTERESTS,
+        showOutsideSection: g?.showOutsideSection ?? true,
         location: g?.location ?? 'India',
         contactHeading: g?.contactHeading ?? 'Say hello',
         contactSubtext:
@@ -58,9 +84,31 @@ function ManageGeneral() {
   }, [data]);
 
   const handleChange = (e) => {
+    const { name, value, type, checked } = e.target;
     setFormData((prev) => ({
       ...prev,
-      [e.target.name]: e.target.value,
+      [name]: type === 'checkbox' ? checked : value,
+    }));
+  };
+
+  const handleAddInterest = () => {
+    const trimmed = newInterest.trim();
+    if (!trimmed) return;
+    if (formData.outsideInterests.includes(trimmed)) {
+      setNewInterest('');
+      return;
+    }
+    setFormData((prev) => ({
+      ...prev,
+      outsideInterests: [...prev.outsideInterests, trimmed],
+    }));
+    setNewInterest('');
+  };
+
+  const handleRemoveInterest = (index) => {
+    setFormData((prev) => ({
+      ...prev,
+      outsideInterests: prev.outsideInterests.filter((_, i) => i !== index),
     }));
   };
 
@@ -151,6 +199,96 @@ function ManageGeneral() {
                 className={adminTextareaClass}
                 placeholder="I am a passionate Full Stack Developer..."
               />
+            </div>
+          </div>
+        </AdminCard>
+
+        <AdminCard>
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <h2 className="font-mono text-base font-bold uppercase tracking-wider text-fg">
+              Outside the Code (Interests)
+            </h2>
+            <label className="inline-flex items-center gap-2 text-xs font-mono text-muted cursor-pointer">
+              <input
+                type="checkbox"
+                name="showOutsideSection"
+                checked={formData.showOutsideSection}
+                onChange={handleChange}
+                className="w-4 h-4 accent-accent cursor-pointer"
+              />
+              Show on Homepage
+            </label>
+          </div>
+          <div className="space-y-4">
+            <div>
+              <label className="block font-mono text-xs text-muted mb-2">
+                Section Heading
+              </label>
+              <input
+                type="text"
+                name="outsideTitle"
+                value={formData.outsideTitle}
+                onChange={handleChange}
+                placeholder="Outside the code"
+                className={adminInputClass}
+              />
+            </div>
+            <div>
+              <label className="block font-mono text-xs text-muted mb-2">
+                Description
+              </label>
+              <textarea
+                name="outsideBio"
+                value={formData.outsideBio}
+                onChange={handleChange}
+                rows={3}
+                className={adminTextareaClass}
+              />
+            </div>
+            <div>
+              <label className="block font-mono text-xs text-muted mb-2">
+                Interests / Topics
+              </label>
+              <div className="flex flex-wrap gap-2 mb-3">
+                {formData.outsideInterests.map((interest, idx) => (
+                  <span
+                    key={`${interest}-${idx}`}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-bg px-3 py-1.5 text-xs text-fg"
+                  >
+                    <span>{interest}</span>
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveInterest(idx)}
+                      className="text-muted hover:text-red-500 transition-colors cursor-pointer"
+                      aria-label={`Remove ${interest}`}
+                    >
+                      <X size={12} />
+                    </button>
+                  </span>
+                ))}
+              </div>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={newInterest}
+                  onChange={(e) => setNewInterest(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      handleAddInterest();
+                    }
+                  }}
+                  placeholder="Add an interest (e.g. Space, Philosophy)..."
+                  className={adminInputClass}
+                />
+                <button
+                  type="button"
+                  onClick={handleAddInterest}
+                  className="px-4 py-2 rounded-lg bg-fg text-bg text-xs font-mono font-medium hover:opacity-85 shrink-0 inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Plus size={14} /> Add
+                </button>
+              </div>
             </div>
           </div>
         </AdminCard>

@@ -4,6 +4,7 @@ import About from '../components/sections/About';
 import Experience from '../components/sections/Experience';
 import Projects from '../components/sections/Projects';
 import Blog from '../components/sections/Blog';
+import OutsideCode from '../components/sections/OutsideCode';
 import Contact from '../components/sections/Contact';
 import { useData } from '../context/DataContext';
 
@@ -28,6 +29,7 @@ export default function Home() {
       <Experience />
       <Projects />
       <Blog />
+      <OutsideCode />
       <Contact />
     </div>
   );
