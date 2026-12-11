@@ -1,29 +1,36 @@
-import Hero from '../components/sections/Hero'
-import About from '../components/sections/About'
-import Experience from '../components/sections/Experience'
-import Tools from '../components/sections/Tools'
-import Projects from '../components/sections/Projects'
-import Blog from '../components/sections/Blog'
-import Contact from '../components/sections/Contact'
+import { Helmet } from 'react-helmet-async';
+import Hero from '../components/sections/Hero';
+import About from '../components/sections/About';
+import Experience from '../components/sections/Experience';
+import Projects from '../components/sections/Projects';
+import Tools from '../components/sections/Tools';
+import Blog from '../components/sections/Blog';
+import Contact from '../components/sections/Contact';
+import { useData } from '../context/DataContext';
 
-function Home() {
+export default function Home() {
+  const { data } = useData();
+  const ownerName = data?.hero?.name || 'Vivek Kumar';
+
   return (
-    <div className="pt-16">
+    <div className="animate-in fade-in duration-700">
+      <Helmet>
+        <title>{ownerName} | Full Stack Developer</title>
+        <meta
+          name="description"
+          content={
+            data?.hero?.bio ||
+            'Full Stack Developer specializing in React, TypeScript, Hono, and the MERN stack.'
+          }
+        />
+      </Helmet>
       <Hero />
-      <div className="section-divider" />
       <About />
-      <div className="section-divider" />
       <Experience />
-      <div className="section-divider" />
-      <Tools />
-      <div className="section-divider" />
       <Projects />
-      <div className="section-divider" />
+      <Tools />
       <Blog />
-      <div className="section-divider" />
       <Contact />
     </div>
-  )
+  );
 }
-
-export default Home

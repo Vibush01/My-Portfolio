@@ -1,169 +1,84 @@
-import useTheme from "../../hooks/useTheme";
-import { useData } from "../../context/DataContext";
-import { FiGithub, FiLinkedin, FiMail } from "react-icons/fi";
-import useTypingEffect from "../../hooks/useTypingEffect";
+import { Link } from 'react-router-dom';
+import { ArrowUpRight, Download } from 'lucide-react';
+import { useData } from '../../context/DataContext';
+import useTypingEffect from '../../hooks/useTypingEffect';
 
-function Hero() {
-  const { theme } = useTheme();
+export default function Hero() {
   const { data } = useData();
   const heroData = data?.hero || {};
+  const generalData = data?.general || {};
+  const latestExp = data?.experience?.[0];
 
-  const typingText = useTypingEffect(
-    heroData.roles ? heroData.roles.split(',').map(r => r.trim()) : [
-      "Full Stack Developer",
-      "MERN Stack Developer",
-      "React Developer",
-      "Node.js Backend Developer",
-    ],
-    100,
-    50,
-    2500
-  );
+  const rolesList = heroData.roles
+    ? heroData.roles.split(',').map((r) => r.trim()).filter(Boolean)
+    : [
+        'Full Stack Developer',
+        'MERN Stack Developer',
+        'React Developer',
+        'Node.js Backend Developer',
+      ];
+
+  const typingText = useTypingEffect(rolesList, 95, 45, 2200);
+  const primaryRole = rolesList[0] || 'Full Stack Developer';
+  const name = heroData.name || 'Vivek Kumar';
+  const location = generalData.location || 'India';
+  const currently = latestExp?.company || 'Open to work';
+  const resumeHref = heroData.resumeUrl || '/Vivek_Full_Stack_Developer.pdf';
 
   return (
-    <section
-      id="hero"
-      className={`min-h-screen flex items-center justify-center relative overflow-hidden ${
-        theme === "dark" ? "bg-black" : "bg-slate-50"
-      }`}
-    >
-      {/* Background decoration */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div
-          className={`absolute -top-40 -right-40 w-80 h-80 rounded-full blur-3xl animate-float ${
-            theme === "dark" ? "bg-indigo-500/15" : "bg-indigo-500/10"
-          }`}
-          style={{ animationDuration: '8s' }}
-        />
-        <div
-          className={`absolute -bottom-40 -left-40 w-80 h-80 rounded-full blur-3xl animate-float ${
-            theme === "dark" ? "bg-cyan-500/15" : "bg-cyan-500/10"
-          }`}
-          style={{ animationDuration: '6s', animationDelay: '2s' }}
-        />
-        <div
-          className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 rounded-full blur-3xl animate-float ${
-            theme === "dark" ? "bg-purple-500/10" : "bg-purple-500/5"
-          }`}
-          style={{ animationDuration: '10s', animationDelay: '4s' }}
-        />
+    <section id="hero" className="relative mb-16 mt-4">
+      <div className="border border-dashed border-border p-3 font-mono text-[0.65rem] hidden lg:block absolute -top-2 right-0 w-56 bg-bg/80 backdrop-blur-sm">
+        <div className="text-accent mb-2 tracking-widest">{'// SPEC'}</div>
+        <dl className="flex flex-col gap-1">
+          <div className="flex items-center justify-between gap-3">
+            <dt className="text-dim tracking-widest shrink-0">ROLE</dt>
+            <dd className="text-fg text-right truncate">{primaryRole}</dd>
+          </div>
+          <div className="flex items-center justify-between gap-3">
+            <dt className="text-dim tracking-widest shrink-0">BASE</dt>
+            <dd className="text-fg text-right truncate">{location}</dd>
+          </div>
+          <div className="flex items-center justify-between gap-3">
+            <dt className="text-dim tracking-widest shrink-0">CURRENTLY</dt>
+            <dd className="text-fg text-right truncate">{currently}</dd>
+          </div>
+        </dl>
       </div>
 
-      <div className="max-w-6xl mx-auto px-6 py-20 relative z-10">
-        <div className="text-center max-w-3xl mx-auto">
-          {/* Greeting */}
-          <p
-            className={`hero-enter hero-enter-delay-1 text-sm font-medium tracking-widest uppercase mb-4 ${
-              theme === "dark" ? "text-cyan-400" : "text-cyan-600"
-            }`}
-          >
-            👋 Hello, I'm
-          </p>
+      <p className="font-mono text-sm text-muted mb-4">Hey, I&apos;m</p>
+      <h1 className="font-mono text-[clamp(2.1rem,7vw,3.4rem)] font-bold tracking-tight leading-[1.1] mb-5 uppercase text-fg">
+        {name}.
+      </h1>
+      <p className="font-mono text-sm text-muted mb-6 min-h-[1.25rem]">
+        <span>{typingText || primaryRole}</span>
+        <span
+          className="inline-block w-2 h-3.5 bg-accent align-middle ml-1"
+          style={{ animation: 'blink 1s step-end infinite' }}
+          aria-hidden="true"
+        />
+        <span className="text-dim"> · {location}</span>
+      </p>
+      <p className="text-base sm:text-lg text-muted leading-relaxed mb-8 max-w-xl">
+        {heroData.bio ||
+          "I'm a passionate Full Stack Developer with expertise in building scalable web applications. I love turning complex problems into simple, beautiful, and intuitive designs."}
+      </p>
 
-          {/* Name */}
-          <h1
-            className={`hero-enter hero-enter-delay-2 text-5xl md:text-7xl font-bold mb-4 ${
-              theme === "dark" ? "text-white" : "text-slate-900"
-            }`}
-          >
-            <span className="bg-gradient-to-r from-indigo-500 to-cyan-400 bg-clip-text text-transparent">
-              {heroData.name || 'Vivek Kumar'}
-            </span>
-          </h1>
-
-          {/* Role */}
-          <h2
-            className={`hero-enter hero-enter-delay-3 text-2xl md:text-3xl font-semibold mb-6 h-10 ${
-              theme === "dark" ? "text-neutral-200" : "text-slate-700"
-            }`}
-          >
-            {typingText}
-            <span className="animate-pulse">|</span>
-          </h2>
-
-          {/* Description */}
-          <p
-            className={`hero-enter hero-enter-delay-4 text-lg md:text-xl max-w-2xl mx-auto mb-8 leading-relaxed ${
-              theme === "dark" ? "text-zinc-400" : "text-slate-600"
-            }`}
-          >
-            {heroData.bio || 'Full Stack Developer with hands-on experience building production-ready web applications through multiple internships.'}
-          </p>
-
-          {/* CTA Buttons */}
-          <div className="hero-enter hero-enter-delay-4 flex flex-col sm:flex-row items-center justify-center gap-4 mb-12">
-            <a
-              href="#contact"
-              className="px-8 py-3 rounded-lg font-medium text-white bg-gradient-to-r from-indigo-500 to-cyan-500 hover:opacity-90 hover:-translate-y-0.5 transition-all shadow-lg shadow-indigo-500/25"
-            >
-              Get In Touch
-            </a>
-            <a
-              href={heroData.resumeUrl || "#"}
-              download
-              className={`px-8 py-3 rounded-lg font-medium border transition-all hover:-translate-y-0.5 ${
-                theme === "dark"
-                  ? "border-neutral-700 text-white hover:bg-neutral-900"
-                  : "border-slate-300 text-slate-900 hover:bg-slate-100"
-              }`}
-            >
-              Download Resume
-            </a>
-          </div>
-
-          {/* Social Links */}
-          <div className="hero-enter hero-enter-delay-5 flex items-center justify-center gap-6">
-            <a
-              href={heroData.github || "https://github.com/Vibush01"}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`p-3 rounded-full transition-all hover:scale-110 ${
-                theme === "dark"
-                  ? "bg-neutral-900 text-white hover:bg-neutral-800"
-                  : "bg-white text-slate-700 hover:bg-slate-100 shadow-sm"
-              }`}
-              aria-label="GitHub"
-            >
-              <FiGithub className="w-6 h-6" />
-            </a>
-            <a
-              href={heroData.linkedin || "https://linkedin.com/in/vibush01"}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`p-3 rounded-full transition-all hover:scale-110 ${
-                theme === "dark"
-                  ? "bg-neutral-900 text-white hover:bg-neutral-800"
-                  : "bg-white text-slate-700 hover:bg-slate-100 shadow-sm"
-              }`}
-              aria-label="LinkedIn"
-            >
-              <FiLinkedin className="w-6 h-6" />
-            </a>
-            <a
-              href={`mailto:${heroData.email || 'hello@vivekkumar.com'}`}
-              className={`p-3 rounded-full transition-all hover:scale-110 ${
-                theme === "dark"
-                  ? "bg-neutral-900 text-white hover:bg-neutral-800"
-                  : "bg-white text-slate-700 hover:bg-slate-100 shadow-sm"
-              }`}
-              aria-label="Email"
-            >
-              <FiMail className="w-6 h-6" />
-            </a>
-          </div>
-        </div>
-      </div>
-
-      {/* Scroll indicator */}
-      <div className="hero-enter hero-enter-delay-5 absolute bottom-8 left-1/2 -translate-x-1/2">
-        <a href="#about" className={`animate-bounce-subtle block ${theme === 'dark' ? 'text-zinc-500' : 'text-slate-400'}`}>
-          <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
-          </svg>
+      <div className="flex flex-wrap gap-3">
+        <Link
+          to="/projects"
+          className="inline-flex items-center gap-2 rounded-lg bg-fg text-bg px-4 py-2.5 text-sm font-medium hover:opacity-85 transition-opacity"
+        >
+          Explore my work <ArrowUpRight size={15} />
+        </Link>
+        <a
+          href={resumeHref}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-4 py-2.5 text-sm text-fg hover:border-dim transition-colors"
+        >
+          <Download size={14} className="text-muted" /> Resume
         </a>
       </div>
     </section>
   );
 }
-
-export default Hero;

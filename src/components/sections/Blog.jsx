@@ -1,49 +1,49 @@
-import { Link } from 'react-router-dom'
-import useTheme from '../../hooks/useTheme'
-import SectionTitle from '../SectionTitle'
-import BlogCard from '../BlogCard'
-import { blogPosts } from '../../data/blog'
+import { Link } from 'react-router-dom';
+import { ArrowUpRight } from 'lucide-react';
+import { useData } from '../../context/DataContext';
 
-function Blog() {
-  const { theme } = useTheme()
-  const featuredPosts = blogPosts.filter(p => p.featured).slice(0, 3)
+export default function Blog() {
+  const { data } = useData();
+  const posts = data?.blog || [];
+  const featured = posts.filter((p) => p.featured);
+  const visiblePosts = (featured.length > 0 ? featured : posts).slice(0, 3);
+
+  if (visiblePosts.length === 0) return null;
 
   return (
-    <section 
-      id="blog" 
-      className={`py-20 ${theme === 'dark' ? 'bg-neutral-950' : 'bg-slate-50'}`}
-    >
-      <div className="max-w-6xl mx-auto px-6">
-        <SectionTitle title="Blog" subtitle="Thoughts, tutorials, and insights" />
+    <section id="blog" className="mb-16 border-t border-border pt-7">
+      <div className="flex items-baseline justify-between gap-4 mb-4">
+        <h2 className="font-mono text-xl sm:text-2xl font-bold tracking-tight text-fg">
+          Writing
+        </h2>
+        <Link
+          to="/blog"
+          className="inline-flex items-center gap-1 font-mono text-xs uppercase tracking-widest text-muted hover:text-accent transition-colors"
+        >
+          All articles ({posts.length}) <ArrowUpRight size={13} />
+        </Link>
+      </div>
 
-        {/* Blog Grid */}
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
-          {featuredPosts.map((post) => (
-            <div key={post.id} className="h-full">
-              <BlogCard post={post} />
-            </div>
-          ))}
-        </div>
-
-        {/* See More Button */}
-        <div className="text-center">
-          <Link 
-            to="/blog"
-            className={`inline-flex items-center gap-2 px-6 py-3 rounded-lg font-medium border transition-all hover:-translate-y-0.5 ${
-              theme === 'dark' 
-                ? 'border-neutral-800 text-white hover:bg-neutral-900' 
-                : 'border-slate-300 text-slate-900 hover:bg-white'
-            }`}
+      <div className="flex flex-col">
+        {visiblePosts.map((post) => (
+          <Link
+            key={post.id || post.slug}
+            to={`/blog/${post.slug}`}
+            className="group py-5 border-b border-border hover:bg-surface/40 transition-colors px-2 rounded-lg"
           >
-            See All Articles
-            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
-            </svg>
+            <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-muted mb-2">
+              <span>{post.date}</span>
+              <span className="uppercase">{post.readTime}</span>
+            </div>
+            <h3 className="text-base sm:text-lg text-fg font-medium leading-relaxed group-hover:text-accent transition-colors">
+              {post.title}
+            </h3>
+            <p className="text-muted text-sm leading-relaxed mt-1.5">
+              {post.excerpt}
+            </p>
           </Link>
-        </div>
+        ))}
       </div>
     </section>
-  )
+  );
 }
-
-export default Blog

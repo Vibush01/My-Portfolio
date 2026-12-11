@@ -1,143 +1,67 @@
-import useTheme from '../../hooks/useTheme'
-import { useData } from '../../context/DataContext'
-import SectionTitle from '../SectionTitle'
+import { Link } from 'react-router-dom';
+import { ArrowUpRight } from 'lucide-react';
+import { useData } from '../../context/DataContext';
 
-function Experience() {
-  const { theme } = useTheme()
-  const { data } = useData()
-  const experience = data?.experience || []
-
+export default function Experience() {
+  const { data } = useData();
+  const experience = data?.experience || [];
 
   return (
-    <section 
-      id="experience" 
-      className={`py-20 ${theme === 'dark' ? 'bg-black' : 'bg-white'}`}
-    >
-      <div className="max-w-6xl mx-auto px-6">
-        <SectionTitle title="Experience" subtitle="My professional journey" />
+    <section id="experience" className="mb-16">
+      <div className="flex items-baseline justify-between gap-4 mb-8">
+        <h2 className="font-mono text-2xl sm:text-3xl font-bold tracking-tight text-fg">
+          Things I&apos;ve worked on
+        </h2>
+        <Link
+          to="/projects"
+          className="font-mono text-xs uppercase tracking-widest text-muted hover:text-accent transition-colors shrink-0"
+        >
+          All builds →
+        </Link>
+      </div>
 
-        {/* Timeline */}
-        <div className="relative max-w-3xl mx-auto">
-          {/* Timeline line — gradient */}
-          <div 
-            className="absolute left-4 md:left-1/2 top-0 bottom-0 w-0.5 md:-translate-x-1/2" 
-            style={{ background: 'linear-gradient(180deg, #6366f1, #22d3ee, #6366f1)' }}
-          />
-
-          {experience.map((exp, index) => (
-            <div 
-              key={exp.id}
-              className={`relative pl-12 md:pl-0 pb-12 last:pb-0 ${
-                index % 2 === 0 ? 'md:pr-12 md:ml-0 md:mr-auto md:w-1/2' : 'md:pl-12 md:ml-auto md:w-1/2'
-              }`}
-            >
-              {/* Timeline dot - mobile only: on left line */}
-              <div 
-                className={`absolute left-2.5 md:hidden w-4 h-4 rounded-full border-4 z-10 ${
-                  theme === 'dark' 
-                    ? 'bg-black border-indigo-500' 
-                    : 'bg-white border-indigo-500'
-                }`} 
-                style={{ top: '1.5rem' }}
-              />
-              {/* Desktop dot overlay - hidden on mobile, shown on md+ at the correct side */}
-              <div 
-                className={`absolute hidden md:block w-4 h-4 rounded-full border-4 z-10 ${
-                  theme === 'dark' 
-                    ? 'bg-black border-indigo-500' 
-                    : 'bg-white border-indigo-500'
-                }`} 
-                style={{ 
-                  top: '1.5rem',
-                  ...(index % 2 === 0 ? { right: '-8px' } : { left: '-8px' })
-                }}
-              />
-
-              {/* Card */}
-              <div className={`p-6 rounded-xl text-left transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg ${
-                theme === 'dark' 
-                  ? 'bg-neutral-950 border border-neutral-800 hover:border-indigo-500/50' 
-                  : 'bg-slate-50 border border-slate-200 hover:border-indigo-400/50'
-              }`}>
-                {/* Type badge + Timeline dates */}
-                <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className={`text-xs font-medium px-2.5 py-1 rounded-full ${
-                      theme === 'dark' 
-                        ? 'bg-indigo-500/15 text-indigo-400' 
-                        : 'bg-indigo-100 text-indigo-700'
-                    }`}>
-                      {exp.type}
-                    </span>
-                    <span className={`text-xs px-2 py-1 rounded-full ${
-                      theme === 'dark'
-                        ? 'bg-neutral-800 text-zinc-400'
-                        : 'bg-slate-200 text-slate-500'
-                    }`}>
-                      {exp.location}
-                    </span>
-                  </div>
-                  <span className={`text-xs font-medium whitespace-nowrap ${
-                    theme === 'dark' ? 'text-indigo-400' : 'text-indigo-600'
-                  }`}>
-                    {exp.startDate} - {exp.endDate}
-                  </span>
-                </div>
-
-                {/* Role */}
-                <h3 className={`text-lg font-bold mb-1 ${
-                  theme === 'dark' ? 'text-white' : 'text-slate-900'
-                }`}>
-                  {exp.role}
+      <ul className="flex flex-col gap-6 text-[0.95rem] leading-[1.8] text-muted">
+        {experience.map((exp, idx) => (
+          <li key={exp.id || idx} className="flex gap-3">
+            <span className="mt-1 inline-flex items-center justify-center w-4 h-4 shrink-0 rounded-full border border-dashed border-border font-mono text-[0.6rem] text-dim">
+              {idx + 1}
+            </span>
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h3 className="text-fg font-medium">
+                  {exp.company} · {exp.role}
                 </h3>
-
-                {/* Company with link */}
-                <a 
-                  href={exp.companyUrl} 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-indigo-500 font-medium mb-3 hover:text-indigo-400 transition-colors group"
-                >
-                  {exp.company}
-                  <svg className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                  </svg>
-                </a>
-
-                {/* Responsibilities */}
-                <ul className={`space-y-2 text-sm ${
-                  theme === 'dark' ? 'text-neutral-200' : 'text-slate-600'
-                }`}>
-                  {exp.responsibilities.map((resp, i) => (
-                    <li key={i} className="leading-relaxed flex gap-2">
-                      <span className="text-indigo-500 mt-1 flex-shrink-0">▸</span>
-                      <span>{resp}</span>
-                    </li>
-                  ))}
-                </ul>
-
-                {/* Technologies */}
-                <div className="flex flex-wrap gap-1.5 mt-4">
-                  {exp.technologies.map((tech, i) => (
-                    <span 
-                      key={i}
-                      className={`px-2 py-0.5 text-xs rounded-full ${
-                        theme === 'dark' 
-                          ? 'bg-neutral-800 text-neutral-200' 
-                          : 'bg-white text-slate-600 shadow-sm'
-                      }`}
-                    >
-                      {tech}
-                    </span>
-                  ))}
-                </div>
+                <span className="font-mono text-xs text-dim">
+                  {exp.startDate} – {exp.endDate}
+                </span>
+              </div>
+              <p className="mt-1">{exp.description}</p>
+              {exp.responsibilities?.[0] && (
+                <p className="text-sm text-muted/90 mt-1.5">
+                  {exp.responsibilities[0]}
+                </p>
+              )}
+              <div className="flex flex-wrap items-center gap-4 mt-2">
+                {exp.companyUrl && (
+                  <a
+                    href={exp.companyUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 text-fg text-sm underline underline-offset-4 hover:text-accent transition-colors"
+                  >
+                    Visit {exp.company} <ArrowUpRight size={13} />
+                  </a>
+                )}
+                {exp.technologies?.length > 0 && (
+                  <span className="font-mono text-xs text-dim">
+                    {exp.technologies.slice(0, 4).join(' · ')}
+                  </span>
+                )}
               </div>
             </div>
-          ))}
-        </div>
-      </div>
+          </li>
+        ))}
+      </ul>
     </section>
-  )
+  );
 }
-
-export default Experience
