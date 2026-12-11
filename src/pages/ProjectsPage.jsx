@@ -1,55 +1,207 @@
-import { Link } from 'react-router-dom'
-import { Helmet } from 'react-helmet-async'
-import useTheme from '../hooks/useTheme'
-import ProjectCard from '../components/ProjectCard'
-import { useData } from '../context/DataContext'
+import { Link } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
+import { ArrowUpRight, ExternalLink } from 'lucide-react';
+import { SiGithub } from 'react-icons/si';
+import { useData } from '../context/DataContext';
+import SectionHeader from '../components/SectionHeader';
+import CornerDots from '../components/CornerDots';
 
-function ProjectsPage() {
-  const { theme } = useTheme()
-  const { data } = useData()
-  const projects = data?.projects || []
+export default function ProjectsPage() {
+  const { data } = useData();
+  const projects = data?.projects || [];
+
+  const featuredProjects = projects.filter((p) => p.featured).slice(0, 2);
+  const featuredIds = new Set(featuredProjects.map((p) => p.id));
+  const moreBuilds = projects.filter((p) => !featuredIds.has(p.id));
 
   return (
-    <div className={`min-h-screen pt-24 pb-16 ${theme === 'dark' ? 'bg-black' : 'bg-slate-50'}`}>
+    <div className="animate-in fade-in duration-700">
       <Helmet>
-        <title>All Projects | Vivek Kumar</title>
-        <meta name="description" content="A complete collection of my web development projects and work." />
+        <title>Projects | {data?.hero?.name || 'Vivek Kumar'}</title>
+        <meta
+          name="description"
+          content="A few things I've built, from full-stack platforms to real-time dashboards."
+        />
       </Helmet>
-      <div className="max-w-6xl mx-auto px-6">
-        {/* Back Link */}
-        <Link 
-          to="/#projects" 
-          className={`inline-flex items-center gap-2 mb-8 text-sm hover:gap-3 transition-all ${
-            theme === 'dark' ? 'text-zinc-400 hover:text-white' : 'text-slate-500 hover:text-slate-900'
-          }`}
-        >
-          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-          </svg>
-          Back to Home
-        </Link>
-        
-        {/* Title */}
-        <div className="mb-12">
-          <h1 className={`text-3xl md:text-4xl font-bold mb-4 ${
-            theme === 'dark' ? 'text-white' : 'text-slate-900'
-          }`}>
-            All Projects
-          </h1>
-          <p className={`text-lg ${theme === 'dark' ? 'text-zinc-400' : 'text-slate-600'}`}>
-            A complete collection of my work
-          </p>
-        </div>
 
-        {/* Projects Grid */}
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {projects.map((project) => (
-            <ProjectCard key={project.id} project={project} />
+      <h1 className="font-mono text-3xl sm:text-4xl font-bold tracking-tight mb-3 uppercase text-fg">
+        PROJECTS
+      </h1>
+      <p className="text-muted mb-10">
+        A selection of full-stack applications, dashboards, and engineering builds.
+      </p>
+
+      <SectionHeader label="Projects" index="02/05" />
+
+      {featuredProjects.length > 0 && (
+        <section aria-label="Featured projects" className="flex flex-col gap-6 mb-14">
+          {featuredProjects.map((project, idx) => (
+            <article
+              key={project.id || idx}
+              className="relative border border-dashed border-border bg-bg hover:border-accent transition-colors"
+            >
+              <CornerDots />
+              <div className="grid md:grid-cols-[1.15fr_0.85fr]">
+                <div className="min-w-0 p-6 sm:p-7 flex flex-col">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-muted mb-5 font-mono">
+                    <span className="text-accent">
+                      {String(idx + 1).padStart(2, '0')}
+                    </span>
+                    <span>{project.subtitle}</span>
+                  </div>
+                  <h2 className="font-mono text-xl sm:text-2xl font-bold tracking-tight text-fg leading-snug mb-4">
+                    {project.title}
+                  </h2>
+                  <p className="text-sm text-muted leading-relaxed max-w-md mb-5 flex-1">
+                    {project.description}
+                  </p>
+                  <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted font-mono mb-7">
+                    {(project.tags || []).map((tag) => (
+                      <span key={tag}>{tag}</span>
+                    ))}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-5">
+                    <Link
+                      to={`/projects/${project.id}`}
+                      className="group inline-flex items-center gap-1.5 text-sm text-fg hover:text-accent transition-colors"
+                    >
+                      Explore the build
+                      <ArrowUpRight
+                        size={15}
+                        className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
+                      />
+                    </Link>
+                    {project.live && project.live !== '#' && (
+                      <a
+                        href={project.live}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1.5 text-xs font-mono text-muted hover:text-accent transition-colors"
+                      >
+                        <ExternalLink size={12} /> Live
+                      </a>
+                    )}
+                    {project.github && (
+                      <a
+                        href={project.github}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1.5 text-xs font-mono text-muted hover:text-accent transition-colors"
+                      >
+                        <SiGithub size={12} /> Source
+                      </a>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex flex-col justify-between gap-5 border-t md:border-t-0 md:border-l border-border bg-surface p-6 sm:p-7">
+                  <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[0.6rem] uppercase tracking-widest text-muted">
+                    <span>Preview</span>
+                    <span className="text-accent">Featured</span>
+                  </div>
+
+                  {project.image ? (
+                    <Link
+                      to={`/projects/${project.id}`}
+                      className="block overflow-hidden border border-border bg-bg group"
+                    >
+                      <img
+                        src={project.image}
+                        alt={project.title}
+                        className="w-full h-44 object-cover group-hover:scale-[1.02] transition-transform duration-300"
+                        loading="lazy"
+                      />
+                    </Link>
+                  ) : (
+                    <div
+                      className="h-44 border border-border flex items-center justify-center font-mono text-4xl font-bold text-fg/25"
+                      style={{
+                        background: `linear-gradient(135deg, ${project.gradient?.[0] || '#3f66d6'}22, ${project.gradient?.[1] || '#5b8cff'}22)`,
+                      }}
+                    >
+                      {project.title?.charAt(0)}
+                    </div>
+                  )}
+
+                  {project.features?.length > 0 && (
+                    <p className="font-mono text-[0.68rem] text-muted leading-relaxed">
+                      {project.features[0]}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </article>
           ))}
-        </div>
-      </div>
-    </div>
-  )
-}
+        </section>
+      )}
 
-export default ProjectsPage
+      {moreBuilds.length > 0 && (
+        <section aria-labelledby="more-builds">
+          <h2
+            id="more-builds"
+            className="font-mono text-sm uppercase tracking-widest text-muted mb-5"
+          >
+            More builds
+          </h2>
+          <div className="grid sm:grid-cols-2 gap-4">
+            {moreBuilds.map((build) => (
+              <article
+                key={build.id || build.title}
+                className="group flex flex-col min-w-0 border border-border bg-surface p-5 sm:p-6 hover:border-accent transition-colors"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-4 text-xs text-muted font-mono">
+                  <span>{build.subtitle}</span>
+                  <span className="text-[0.65rem] uppercase tracking-wider text-accent">
+                    {build.featured ? 'Featured' : 'Built'}
+                  </span>
+                </div>
+                <Link
+                  to={`/projects/${build.id}`}
+                  className="font-mono text-lg font-bold tracking-tight mb-3 text-fg group-hover:text-accent transition-colors"
+                >
+                  {build.title}
+                </Link>
+                <p className="text-sm text-muted leading-relaxed mb-6 flex-1">
+                  {build.description}
+                </p>
+                <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-dim font-mono">
+                  {(build.tags || []).map((tag) => (
+                    <span key={tag}>{tag}</span>
+                  ))}
+                </div>
+                <div className="flex flex-wrap items-center gap-4 pt-4 mt-4 border-t border-border">
+                  <Link
+                    to={`/projects/${build.id}`}
+                    className="inline-flex items-center gap-1 text-xs text-fg hover:text-accent transition-colors"
+                  >
+                    Details <ArrowUpRight size={13} />
+                  </Link>
+                  {build.live && build.live !== '#' && (
+                    <a
+                      href={build.live}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 text-xs text-muted hover:text-accent transition-colors"
+                    >
+                      <ExternalLink size={12} /> Live
+                    </a>
+                  )}
+                  {build.github && (
+                    <a
+                      href={build.github}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 text-xs text-muted hover:text-accent transition-colors"
+                    >
+                      <SiGithub size={12} /> Source
+                    </a>
+                  )}
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}

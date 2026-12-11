@@ -1,261 +1,197 @@
-import { Link, useParams } from 'react-router-dom'
-import { Helmet } from 'react-helmet-async'
-import useTheme from '../hooks/useTheme'
-import { useData } from '../context/DataContext'
-import ProjectCard from '../components/ProjectCard'
+import { Link, useParams } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
+import { ArrowUpRight, ExternalLink } from 'lucide-react';
+import { SiGithub } from 'react-icons/si';
+import { useData } from '../context/DataContext';
+import CornerDots from '../components/CornerDots';
 
-function ProjectDetail() {
-  const { projectId } = useParams()
-  const { theme } = useTheme()
-  const { data } = useData()
-  const projects = data?.projects || []
-  
-  // Find the project by ID (convert to number for comparison since IDs are numeric)
-  const project = projects.find(p => String(p.id) === projectId)
-  
-  // Get related projects (same tags, excluding current)
-  const relatedProjects = project 
+export default function ProjectDetail() {
+  const { projectId } = useParams();
+  const { data } = useData();
+  const projects = data?.projects || [];
+
+  const project = projects.find((p) => String(p.id) === projectId);
+
+  const relatedProjects = project
     ? projects
-        .filter(p => p.id !== project.id)
-        .map(p => ({
+        .filter((p) => p.id !== project.id)
+        .map((p) => ({
           ...p,
-          relevance: p.tags.filter(t => project.tags.includes(t)).length
+          relevance: (p.tags || []).filter((t) =>
+            (project.tags || []).includes(t)
+          ).length,
         }))
         .sort((a, b) => b.relevance - a.relevance)
-        .slice(0, 3)
-    : []
+        .slice(0, 2)
+    : [];
 
   if (!project) {
     return (
-      <div className={`min-h-screen pt-24 pb-16 ${theme === 'dark' ? 'bg-black' : 'bg-slate-50'}`}>
-        <div className="max-w-6xl mx-auto px-6 text-center py-20">
-          <h1 className={`text-4xl font-bold mb-4 ${
-            theme === 'dark' ? 'text-white' : 'text-slate-900'
-          }`}>
-            Project Not Found
-          </h1>
-          <p className={`mb-8 ${theme === 'dark' ? 'text-zinc-400' : 'text-slate-600'}`}>
-            The project you're looking for doesn't exist or has been removed.
-          </p>
-          <Link 
-            to="/projects" 
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-lg font-medium text-white bg-gradient-to-r from-indigo-500 to-cyan-500 hover:opacity-90 transition-opacity"
-          >
-            ← Back to Projects
-          </Link>
-        </div>
+      <div className="animate-in fade-in duration-700 py-16">
+        <Link
+          to="/projects"
+          className="inline-flex items-center gap-2 font-mono text-muted hover:text-fg mb-10 transition-colors uppercase tracking-widest text-xs"
+        >
+          ← BACK TO PROJECTS
+        </Link>
+        <h1 className="font-mono text-3xl font-bold tracking-tight text-fg mb-3">
+          Project not found
+        </h1>
+        <p className="text-muted text-sm mb-6">
+          The project you&apos;re looking for doesn&apos;t exist or has been removed.
+        </p>
+        <Link
+          to="/projects"
+          className="inline-flex items-center gap-2 rounded-lg bg-fg text-bg px-4 py-2.5 text-sm font-medium hover:opacity-85 transition-opacity"
+        >
+          Browse all projects <ArrowUpRight size={15} />
+        </Link>
       </div>
-    )
+    );
   }
 
   return (
-    <div className={`min-h-screen pt-24 pb-16 ${theme === 'dark' ? 'bg-black' : 'bg-slate-50'}`}>
+    <div className="w-full animate-in fade-in duration-700">
       <Helmet>
-        <title>{project.title} | Vivek Kumar</title>
+        <title>
+          {project.title} | {data?.hero?.name || 'Vivek Kumar'}
+        </title>
         <meta name="description" content={project.description} />
       </Helmet>
 
-      <div className="max-w-4xl mx-auto px-6">
-        {/* Back Link */}
-        <Link 
-          to="/projects" 
-          className={`inline-flex items-center gap-2 mb-8 text-sm hover:gap-3 transition-all ${
-            theme === 'dark' ? 'text-zinc-400 hover:text-white' : 'text-slate-500 hover:text-slate-900'
-          }`}
-        >
-          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-          </svg>
-          Back to Projects
-        </Link>
+      <Link
+        to="/projects"
+        className="inline-flex items-center gap-2 font-mono text-muted hover:text-fg mb-10 transition-colors uppercase tracking-widest text-xs"
+      >
+        ← BACK TO PROJECTS
+      </Link>
 
-        {/* Project Hero Image / Gradient */}
-        <div 
-          className="w-full h-64 md:h-80 rounded-2xl overflow-hidden mb-10 relative"
-          style={{ 
-            background: project.image 
-              ? 'transparent' 
-              : `linear-gradient(135deg, ${project.gradient?.[0] || '#6366f1'}, ${project.gradient?.[1] || '#22d3ee'})`
-          }}
-        >
-          {project.image ? (
-            <img 
-              src={project.image} 
-              alt={project.title}
-              className="w-full h-full object-cover"
-            />
-          ) : (
-            <div className="absolute inset-0 flex items-center justify-center">
-              <span className="text-8xl font-bold text-white/20 select-none">
-                {project.title.charAt(0)}
-              </span>
-            </div>
-          )}
-
-          {/* Featured badge */}
+      <header className="mb-10">
+        <div className="flex flex-wrap items-center gap-6 mb-5 font-mono text-xs uppercase">
+          <div className="flex items-center gap-2">
+            <span className="text-dim">TYPE</span>
+            <span className="text-border">{'//'}</span>
+            <span className="text-accent font-medium">{project.subtitle}</span>
+          </div>
           {project.featured && (
-            <div className="absolute top-4 right-4">
-              <span className="px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-white bg-indigo-500/80 backdrop-blur-md rounded-lg shadow border border-indigo-400/30">
-                ⭐ Featured
-              </span>
+            <div className="flex items-center gap-2">
+              <span className="text-dim">STATUS</span>
+              <span className="text-border">{'//'}</span>
+              <span className="text-fg font-medium">FEATURED</span>
             </div>
           )}
         </div>
 
-        {/* Project Header */}
-        <div className="mb-8">
-          <p className="text-sm font-medium uppercase tracking-widest text-cyan-500 mb-2">
-            {project.subtitle}
-          </p>
-          <h1 className={`text-4xl md:text-5xl font-bold mb-4 ${
-            theme === 'dark' ? 'text-white' : 'text-slate-900'
-          }`}>
-            {project.title}
-          </h1>
+        <h1 className="font-mono text-3xl md:text-5xl font-bold mb-5 text-fg tracking-tight leading-tight">
+          {project.title}
+        </h1>
 
-          {/* Tags */}
-          <div className="flex flex-wrap gap-2 mb-6">
-            {project.tags.map((tag, index) => (
-              <span 
-                key={index} 
-                className={`px-3 py-1 text-sm font-medium rounded-lg ${
-                  theme === 'dark' 
-                    ? 'bg-neutral-900 text-neutral-200 border border-neutral-800' 
-                    : 'bg-white text-slate-700 border border-slate-200 shadow-sm'
-                }`}
-              >
-                {tag}
-              </span>
-            ))}
-          </div>
+        <p className="text-base sm:text-lg text-muted leading-relaxed mb-6 max-w-2xl">
+          {project.description}
+        </p>
 
-          {/* Action Buttons */}
-          <div className="flex flex-wrap gap-3">
-            {project.live && project.live !== '#' && (
-              <a
-                href={project.live}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-lg font-medium text-white bg-gradient-to-r from-indigo-500 to-cyan-500 hover:opacity-90 hover:-translate-y-0.5 transition-all shadow-lg shadow-indigo-500/25"
-              >
-                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                </svg>
-                Live Demo
-              </a>
-            )}
-            {project.github && (
-              <a
-                href={project.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={`inline-flex items-center gap-2 px-6 py-3 rounded-lg font-medium border transition-all hover:-translate-y-0.5 ${
-                  theme === 'dark'
-                    ? 'border-neutral-700 text-white hover:bg-neutral-900'
-                    : 'border-slate-300 text-slate-900 hover:bg-slate-100'
-                }`}
-              >
-                <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                  <path fillRule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" clipRule="evenodd" />
-                </svg>
-                Source Code
-              </a>
-            )}
-          </div>
+        <div className="flex flex-wrap gap-2 mb-7">
+          {(project.tags || []).map((tag) => (
+            <span
+              key={tag}
+              className="border border-border rounded-md px-2.5 py-1 text-xs font-mono text-fg/90 bg-surface"
+            >
+              {tag}
+            </span>
+          ))}
         </div>
 
-        {/* Divider */}
-        <hr className={`mb-10 ${theme === 'dark' ? 'border-neutral-800' : 'border-slate-200'}`} />
-
-        {/* Description */}
-        <div className="mb-12">
-          <h2 className={`text-2xl font-bold mb-4 ${
-            theme === 'dark' ? 'text-white' : 'text-slate-900'
-          }`}>
-            About This Project
-          </h2>
-          <p className={`text-lg leading-relaxed ${
-            theme === 'dark' ? 'text-neutral-200' : 'text-slate-700'
-          }`}>
-            {project.description}
-          </p>
+        <div className="flex flex-wrap gap-3">
+          {project.live && project.live !== '#' && (
+            <a
+              href={project.live}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 rounded-lg bg-fg text-bg px-4 py-2.5 text-sm font-medium hover:opacity-85 transition-opacity"
+            >
+              <ExternalLink size={14} /> Live Demo
+            </a>
+          )}
+          {project.github && (
+            <a
+              href={project.github}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-4 py-2.5 text-sm text-fg hover:border-dim transition-colors"
+            >
+              <SiGithub size={14} /> Source Code
+            </a>
+          )}
         </div>
+      </header>
 
-        {/* Features List */}
-        {project.features && project.features.length > 0 && (
-          <div className="mb-12">
-            <h2 className={`text-2xl font-bold mb-6 ${
-              theme === 'dark' ? 'text-white' : 'text-slate-900'
-            }`}>
-              Key Features
-            </h2>
-            <div className="grid gap-4">
-              {project.features.map((feature, index) => (
-                <div 
-                  key={index}
-                  className={`flex items-start gap-4 p-4 rounded-xl border transition-all hover:-translate-y-0.5 ${
-                    theme === 'dark' 
-                      ? 'bg-neutral-950 border-neutral-800 hover:border-indigo-500/40' 
-                      : 'bg-white border-slate-200 hover:border-indigo-400/40 shadow-sm'
-                  }`}
-                >
-                  <div className="flex-shrink-0 w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-cyan-500 flex items-center justify-center text-white text-sm font-bold">
-                    {index + 1}
-                  </div>
-                  <p className={`text-base leading-relaxed pt-1 ${
-                    theme === 'dark' ? 'text-neutral-200' : 'text-slate-700'
-                  }`}>
-                    {feature}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Tech Stack */}
-        <div className="mb-12">
-          <h2 className={`text-2xl font-bold mb-6 ${
-            theme === 'dark' ? 'text-white' : 'text-slate-900'
-          }`}>
-            Tech Stack
-          </h2>
-          <div className="flex flex-wrap gap-3">
-            {project.tags.map((tag, index) => (
-              <span 
-                key={index}
-                className={`px-4 py-2 text-sm font-semibold rounded-xl border transition-all hover:scale-105 ${
-                  theme === 'dark' 
-                    ? 'bg-neutral-950 border-neutral-800 text-indigo-400' 
-                    : 'bg-indigo-50 border-indigo-200 text-indigo-700'
-                }`}
-              >
-                {tag}
-              </span>
-            ))}
-          </div>
-        </div>
-
-        {/* Related Projects */}
-        {relatedProjects.length > 0 && (
-          <div className={`mt-16 pt-12 border-t ${theme === 'dark' ? 'border-neutral-800' : 'border-slate-200'}`}>
-            <h2 className={`text-2xl font-bold mb-8 ${
-              theme === 'dark' ? 'text-white' : 'text-slate-900'
-            }`}>
-              Related Projects
-            </h2>
-            <div className="grid md:grid-cols-3 gap-6">
-              {relatedProjects.map((relatedProject) => (
-                <div key={relatedProject.id}>
-                  <ProjectCard project={relatedProject} />
-                </div>
-              ))}
-            </div>
+      <div className="relative border border-dashed border-border bg-surface/40 p-2 mb-12">
+        <CornerDots />
+        {project.image ? (
+          <img
+            src={project.image}
+            alt={project.title}
+            className="w-full max-h-[420px] object-cover"
+          />
+        ) : (
+          <div
+            className="h-64 flex items-center justify-center font-mono text-6xl font-bold text-fg/20"
+            style={{
+              background: `linear-gradient(135deg, ${project.gradient?.[0] || '#3f66d6'}22, ${project.gradient?.[1] || '#5b8cff'}22)`,
+            }}
+          >
+            {project.title?.charAt(0)}
           </div>
         )}
       </div>
-    </div>
-  )
-}
 
-export default ProjectDetail
+      {project.features?.length > 0 && (
+        <section className="border-t border-border pt-8 mb-14">
+          <h2 className="font-mono text-xl sm:text-2xl font-bold tracking-tight text-fg mb-6">
+            Key features &amp; architecture
+          </h2>
+          <ul className="flex flex-col gap-4 text-[0.95rem] leading-[1.8] text-muted">
+            {project.features.map((feature, index) => (
+              <li key={index} className="flex gap-3">
+                <span className="mt-1 inline-flex items-center justify-center w-5 h-5 shrink-0 rounded-full border border-dashed border-border font-mono text-[0.65rem] text-accent">
+                  {index + 1}
+                </span>
+                <span className="text-fg/90">{feature}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {relatedProjects.length > 0 && (
+        <section className="border-t border-border pt-8">
+          <h2 className="font-mono text-sm uppercase tracking-widest text-muted mb-5">
+            Related builds
+          </h2>
+          <div className="grid sm:grid-cols-2 gap-4">
+            {relatedProjects.map((rel) => (
+              <Link
+                key={rel.id}
+                to={`/projects/${rel.id}`}
+                className="group border border-border bg-surface p-5 hover:border-accent transition-colors flex flex-col"
+              >
+                <span className="font-mono text-xs text-muted mb-2">
+                  {rel.subtitle}
+                </span>
+                <h3 className="font-mono text-lg font-bold text-fg group-hover:text-accent transition-colors mb-2">
+                  {rel.title}
+                </h3>
+                <p className="text-sm text-muted line-clamp-2 flex-1 mb-4">
+                  {rel.description}
+                </p>
+                <span className="inline-flex items-center gap-1 text-xs text-fg group-hover:text-accent">
+                  Explore build <ArrowUpRight size={13} />
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}

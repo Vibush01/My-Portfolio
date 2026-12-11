@@ -30,7 +30,7 @@ function ThemeToggle() {
 const NAV_ITEMS = [
   { label: 'About', href: '/', icon: House },
   { label: 'Projects', href: '/projects', icon: FolderOpen },
-  { label: 'Experience', href: '/#experience', icon: Briefcase },
+  { label: 'Experience', href: '/experience', icon: Briefcase },
   { label: 'Blog', href: '/blog', icon: PenLine },
 ];
 
